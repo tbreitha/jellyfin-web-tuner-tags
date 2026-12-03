@@ -70,13 +70,7 @@ export const useSidebarEntries = () => {
         const isHome = pathname === '/home';
         const tab = searchParams.get('tab');
         const entries: SidebarEntry[] = [
-            {
-                key: 'home',
-                label: globalize.translate('Home'),
-                kind: 'home',
-                to: '/home',
-                selected: isHome && (!tab || tab === '0')
-            },
+            // no home entry: the logo at the top leads to the home page
             {
                 key: 'favorites',
                 label: globalize.translate('Favorites'),

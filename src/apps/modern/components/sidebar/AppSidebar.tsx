@@ -19,7 +19,7 @@ import SidebarNav from './SidebarNav';
 import { useSidebarEntries } from './useSidebarEntries';
 
 export const SIDEBAR_WIDTH = 252;
-export const SIDEBAR_WIDTH_COLLAPSED = 76;
+export const SIDEBAR_WIDTH_COLLAPSED = 64;
 /** per device: collapsed or expanded */
 const COLLAPSED_KEY = 'app-sidebar-collapsed';
 
@@ -99,7 +99,7 @@ const AppSidebar: FC = () => {
                     textDecoration: 'none'
                 }}
             >
-                <Box component='img' src={appIcon} alt='' sx={{ height: 34 }} />
+                <Box component='img' src={appIcon} alt='' sx={{ height: 30 }} />
                 {!collapsed && (
                     <Typography variant='h6' noWrap sx={{ fontWeight: 700 }}>
                         {systemInfo?.ServerName || 'Jellyfin'}

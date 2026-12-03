@@ -110,33 +110,54 @@ const SidebarNavItem: FC<SidebarNavItemProps> = ({ entry, collapsed, reorderable
             draggable={reorderable}
             aria-label={collapsed ? entry.label : undefined}
             sx={{
-                borderRadius: '12px',
-                minHeight: 46,
-                px: collapsed ? 0 : 1,
+                borderRadius: '8px',
+                minHeight: 40,
+                px: collapsed ? 0 : 1.5,
                 justifyContent: collapsed ? 'center' : 'flex-start',
                 opacity: isDragged ? 0.45 : 1,
                 position: 'relative',
+                color: 'text.secondary',
+                transition: 'background-color .15s, color .15s',
+                '& .sidebarIcon': { color: 'text.secondary', transition: 'color .15s' },
+                '&:hover': { backgroundColor: 'rgba(255,255,255,.05)', color: 'text.primary' },
+                '&:hover .sidebarIcon': { color: 'text.primary' },
+                // selected: subtle background, accent bar and accent icon
+                '&.Mui-selected, &.Mui-selected:hover': {
+                    backgroundColor: 'rgba(255,255,255,.07)',
+                    color: 'text.primary'
+                },
+                '&.Mui-selected .sidebarIcon': { color: 'primary.main' },
+                '&.Mui-selected::before': {
+                    content: '""',
+                    position: 'absolute',
+                    left: 0,
+                    top: 8,
+                    bottom: 8,
+                    width: 3,
+                    borderRadius: 3,
+                    backgroundColor: 'primary.main'
+                },
                 '&::after': marker ? {
                     content: '""',
                     position: 'absolute',
                     left: 8,
                     right: 8,
                     [marker]: -2,
-                    height: 3,
-                    borderRadius: 3,
-                    background: 'linear-gradient(90deg, #fb923c, #2dd4bf)'
+                    height: 2,
+                    borderRadius: 2,
+                    backgroundColor: 'primary.main'
                 } : undefined,
                 '& .appSidebarDrag': { opacity: 0, transition: 'opacity .15s' },
                 '&:hover .appSidebarDrag': { opacity: 0.6 }
             }}
         >
-            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 46 }}>
+            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40 }}>
                 <SidebarIcon kind={entry.kind} materialIcon={entry.materialIcon} />
             </ListItemIcon>
             {!collapsed && (
                 <ListItemText
                     primary={entry.label}
-                    slotProps={{ primary: { noWrap: true, sx: { fontWeight: entry.selected ? 700 : 500 } } }}
+                    slotProps={{ primary: { noWrap: true, sx: { fontSize: '.92rem', fontWeight: entry.selected ? 600 : 400 } } }}
                 />
             )}
             {!collapsed && reorderable && (

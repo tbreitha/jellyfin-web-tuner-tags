@@ -5,6 +5,7 @@ import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { type FC, type PropsWithChildren } from 'react';
 
+import { useEdgeSwipeOpen } from 'hooks/useEdgeSwipeOpen';
 import browser from 'scripts/browser';
 
 export const DRAWER_WIDTH = 240;
@@ -22,6 +23,8 @@ const ResponsiveDrawer: FC<PropsWithChildren<ResponsiveDrawerProps>> = ({
     onOpen
 }) => {
     const isMediumScreen = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'));
+    // also open by swiping a bit further inside (Android gesture navigation owns the outer edge)
+    useEdgeSwipeOpen(!isMediumScreen && !open && !browser.iOS, onOpen);
 
     return ( isMediumScreen ? (
         /* DESKTOP DRAWER */

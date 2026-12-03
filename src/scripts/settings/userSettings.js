@@ -14,10 +14,53 @@ const DISPLAY_PREFERENCES_ID = 'usersettings';
 // TODO: We should really update the client ID at some point
 const CLIENT_ID = 'emby';
 
+function getUserSettingsQuery(apiClient, userId) {
+    return getDisplayPreferencesQuery(
+        ServerConnections.getApi(apiClient.serverId()),
+        {
+            displayPreferencesId: DISPLAY_PREFERENCES_ID,
+            client: CLIENT_ID,
+            userId
+        }
+    );
+}
+
+/**
+ * Saves the changed settings. Only the keys changed on this device are merged into the
+ * newest server state, so a device with an older copy (e.g. a phone that was opened earlier)
+ * does not overwrite settings changed elsewhere. The persisted query cache is updated as well,
+ * otherwise a restart within the stale time would restore the old values.
+ */
 function onSaveTimeout() {
     const self = this;
     self.saveTimeout = null;
-    self.currentApiClient.updateDisplayPreferences(DISPLAY_PREFERENCES_ID, self.displayPrefs, self.currentUserId, CLIENT_ID);
+
+    const changes = self.pendingChanges || {};
+    self.pendingChanges = {};
+    const apiClient = self.currentApiClient;
+    const userId = self.currentUserId;
+    if (!apiClient || !userId) return;
+
+    const query = getUserSettingsQuery(apiClient, userId);
+    queryClient
+        .fetchQuery({ ...query, staleTime: 0 })
+        .catch(() => self.displayPrefs)
+        .then(latest => {
+            if (self.currentUserId !== userId) return;
+            const prefs = {
+                ...(latest || self.displayPrefs),
+                CustomPrefs: {
+                    ...(latest?.CustomPrefs || self.displayPrefs?.CustomPrefs || {}),
+                    ...changes,
+                    // changes made while the request was running
+                    ...(self.pendingChanges || {})
+                }
+            };
+            self.displayPrefs = prefs;
+            queryClient.setQueryData(query.queryKey, prefs);
+            return apiClient.updateDisplayPreferences(DISPLAY_PREFERENCES_ID, prefs, userId, CLIENT_ID);
+        })
+        .catch(err => console.error('[UserSettings] failed to save display preferences', err));
 }
 
 function saveServerPreferences(instance) {
@@ -79,16 +122,10 @@ export class UserSettings {
 
         const self = this;
 
-        const api = ServerConnections.getApi(apiClient.serverId());
+        this.pendingChanges = {};
+        // always load the settings from the server (the persisted query cache may be outdated)
         return queryClient
-            .fetchQuery(getDisplayPreferencesQuery(
-                api,
-                {
-                    displayPreferencesId: DISPLAY_PREFERENCES_ID,
-                    client: CLIENT_ID,
-                    userId
-                }
-            ))
+            .fetchQuery({ ...getUserSettingsQuery(apiClient, userId), staleTime: 0 })
             .then(result => {
                 result.CustomPrefs = result.CustomPrefs || {};
                 self.displayPrefs = result;
@@ -108,7 +145,9 @@ export class UserSettings {
         const result = appSettings.set(name, value, userId);
 
         if (enableOnServer !== false && this.displayPrefs) {
-            this.displayPrefs.CustomPrefs[name] = value == null ? value : value.toString();
+            const serverValue = value == null ? value : value.toString();
+            this.displayPrefs.CustomPrefs[name] = serverValue;
+            this.pendingChanges = { ...(this.pendingChanges || {}), [name]: serverValue };
             saveServerPreferences(this);
         }
 

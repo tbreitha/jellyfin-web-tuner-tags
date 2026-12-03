@@ -212,19 +212,22 @@ const useIndicator = (item: ItemDto) => {
             }
         }
 
+        // channel cards: progress of the program that is currently on air
+        const timeItem = (item.Type === ItemKind.TvChannel && item.CurrentProgram) ? item.CurrentProgram : item;
+
         if (
             enableAutoTimeProgressIndicator(
-                item.Type,
-                item.StartDate,
-                item.EndDate
+                timeItem.Type as ItemKind,
+                timeItem.StartDate,
+                timeItem.EndDate
             )
         ) {
             let startDate = 0;
             let endDate = 1;
 
             try {
-                startDate = datetime.parseISO8601Date(item.StartDate).getTime();
-                endDate = datetime.parseISO8601Date(item.EndDate).getTime();
+                startDate = datetime.parseISO8601Date(timeItem.StartDate).getTime();
+                endDate = datetime.parseISO8601Date(timeItem.EndDate).getTime();
             } catch (err) {
                 console.error(err);
             }
@@ -235,9 +238,9 @@ const useIndicator = (item: ItemDto) => {
 
             if (pct > 0 && pct < 100) {
                 const isRecording =
-                    item.Type === ItemKind.Timer
-                    || item.Type === ItemKind.Recording
-                    || Boolean(item.TimerId);
+                    timeItem.Type === ItemKind.Timer
+                    || timeItem.Type === ItemKind.Recording
+                    || Boolean(timeItem.TimerId);
                 return (
                     <AutoTimeProgressBar
                         pct={pct}

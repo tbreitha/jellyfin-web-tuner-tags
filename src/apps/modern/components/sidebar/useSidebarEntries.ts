@@ -89,7 +89,10 @@ export const useSidebarEntries = () => {
                 label: view.Name || '',
                 kind: view.CollectionType ?? 'mixed',
                 to,
-                selected: libraryId === view.Id || isCurrent(to, pathname, searchParams)
+                selected: libraryId === view.Id
+                    || isCurrent(to, pathname, searchParams)
+                    // live tv pages may be opened without the collectionType parameter (e.g. ?tab=2)
+                    || (view.CollectionType === 'livetv' && pathname === '/livetv')
             });
         }
 

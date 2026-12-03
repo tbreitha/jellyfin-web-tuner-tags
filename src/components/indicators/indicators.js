@@ -46,13 +46,16 @@ export function getProgressBarHtml(item, options) {
         }
     }
 
-    if ((item.Type === 'Program' || item.Type === 'Timer' || item.Type === 'Recording') && item.StartDate && item.EndDate) {
+    // channel cards: progress of the program that is currently on air
+    const timeItem = (item.Type === 'TvChannel' && item.CurrentProgram) ? item.CurrentProgram : item;
+
+    if ((timeItem.Type === 'Program' || timeItem.Type === 'Timer' || timeItem.Type === 'Recording') && timeItem.StartDate && timeItem.EndDate) {
         let startDate = 0;
         let endDate = 1;
 
         try {
-            startDate = datetime.parseISO8601Date(item.StartDate).getTime();
-            endDate = datetime.parseISO8601Date(item.EndDate).getTime();
+            startDate = datetime.parseISO8601Date(timeItem.StartDate).getTime();
+            endDate = datetime.parseISO8601Date(timeItem.EndDate).getTime();
         } catch (err) {
             console.error(err);
         }
@@ -62,7 +65,7 @@ export function getProgressBarHtml(item, options) {
         pct = 100 * ((now - startDate) / total);
 
         if (pct > 0 && pct < 100) {
-            const isRecording = item.Type === 'Timer' || item.Type === 'Recording' || item.TimerId;
+            const isRecording = timeItem.Type === 'Timer' || timeItem.Type === 'Recording' || timeItem.TimerId;
             return getAutoTimeProgressHtml(pct, options, isRecording, startDate, endDate);
         }
     }

@@ -15,12 +15,15 @@ interface AppToolbarProps {
     isDrawerAvailable: boolean
     isDrawerOpen: boolean
     onDrawerButtonClick: (event: React.MouseEvent<HTMLElement>) => void
+    /** navigation lives in the sidebar - hide server button and library links */
+    isSidebarVisible?: boolean
 }
 
 const AppToolbar: FC<AppToolbarProps> = ({
     isDrawerAvailable,
     isDrawerOpen,
-    onDrawerButtonClick
+    onDrawerButtonClick,
+    isSidebarVisible = false
 }) => {
     const location = useLocation();
 
@@ -49,7 +52,7 @@ const AppToolbar: FC<AppToolbarProps> = ({
             isUserMenuAvailable={!isPublicPath}
             className='padded-left padded-right'
         >
-            {!isDrawerAvailable && (
+            {!isDrawerAvailable && !isSidebarVisible && (
                 <Stack
                     direction='row'
                     spacing={0.5}

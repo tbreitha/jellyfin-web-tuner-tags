@@ -12,6 +12,7 @@ import { useApi } from 'hooks/useApi';
 
 import AppToolbar from './components/AppToolbar';
 import AppDrawer, { isDrawerPath } from './components/drawers/AppDrawer';
+import AppSidebar from './components/sidebar/AppSidebar';
 import LibraryToolbar from './features/libraries/components/LibraryToolbar';
 import { LibraryProvider } from './features/libraries/hooks/useLibrary';
 import { isLibraryPath } from './features/libraries/utils/path';
@@ -26,6 +27,8 @@ export const Component = () => {
     const isMediumScreen = useMediaQuery((t: Theme) => t.breakpoints.up('md'));
     const isDrawerAvailable = isDrawerPath(location.pathname) && Boolean(user) && !isMediumScreen;
     const isDrawerOpen = isDrawerActive && isDrawerAvailable;
+    // larger screens: permanent sidebar instead of the navigation in the app bar
+    const isSidebarVisible = isDrawerPath(location.pathname) && Boolean(user) && isMediumScreen;
 
     const onToggleDrawer = useCallback(() => {
         setIsDrawerActive(!isDrawerActive);
@@ -47,9 +50,12 @@ export const Component = () => {
                             isDrawerAvailable={!isMediumScreen && isDrawerAvailable}
                             isDrawerOpen={isDrawerOpen}
                             onDrawerButtonClick={onToggleDrawer}
+                            isSidebarVisible={isSidebarVisible}
                         />
                         {isLibraryPath(location.pathname) && <LibraryToolbar />}
                     </OffsetAppBar>
+
+                    {isSidebarVisible && <AppSidebar />}
 
                     {
                         isDrawerAvailable && (
@@ -64,6 +70,7 @@ export const Component = () => {
 
                 <Box
                     component='main'
+                    className='appMain'
                     sx={{
                         position: 'relative',
                         width: '100%',

@@ -1949,5 +1949,9 @@
     "LabelTunerTags": "Tags",
     "TunerTagsHelp": "Comma separated. All channels of this tuner get these tags, e.g. to show separate channel lists.",
     "HeaderChooseChannelList": "Choose channel list",
-    "AllChannelLists": "All channels"
+    "AllChannelLists": "All channels",
+    "SidebarExpand": "Expand sidebar",
+    "SidebarCollapse": "Collapse sidebar",
+    "SidebarDragHint": "Drag to reorder",
+    "SidebarResetOrder": "Reset order"
 }

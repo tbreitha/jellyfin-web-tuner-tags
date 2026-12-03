@@ -5,7 +5,9 @@ import ResponsiveDrawer, { ResponsiveDrawerProps } from 'components/ResponsiveDr
 import { ASYNC_USER_ROUTES } from '../../routes/asyncRoutes';
 import { LEGACY_USER_ROUTES } from '../../routes/legacyRoutes';
 
-import MainDrawerContent from './MainDrawerContent';
+import SidebarNav from '../sidebar/SidebarNav';
+import { useSidebarEntries } from '../sidebar/useSidebarEntries';
+import DrawerHeaderLink from './DrawerHeaderLink';
 
 const DRAWERLESS_ROUTES = [
     'video' // video player
@@ -21,18 +23,23 @@ export const isDrawerPath = (path: string) => (
     MAIN_DRAWER_ROUTES.some(route => route.path === path || `/${route.path}` === path)
 );
 
+/** Small screens: swipeable drawer with the same entries (and order) as the sidebar. */
 const AppDrawer: FC<ResponsiveDrawerProps> = ({
     open = false,
     onClose,
     onOpen
-}) => (
-    <ResponsiveDrawer
-        open={open}
-        onClose={onClose}
-        onOpen={onOpen}
-    >
-        <MainDrawerContent />
-    </ResponsiveDrawer>
-);
+}) => {
+    const { entries } = useSidebarEntries();
+    return (
+        <ResponsiveDrawer
+            open={open}
+            onClose={onClose}
+            onOpen={onOpen}
+        >
+            <DrawerHeaderLink />
+            <SidebarNav entries={entries} />
+        </ResponsiveDrawer>
+    );
+};
 
 export default AppDrawer;

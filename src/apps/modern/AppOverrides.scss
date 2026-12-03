@@ -44,3 +44,23 @@ $mui-bp-xl: 1536px;
         }
     }
 }
+
+// Permanent sidebar (larger screens): make room for it
+html.withAppSidebar {
+    .MuiAppBar-positionFixed {
+        left: var(--app-sidebar-width, 0px);
+        width: calc(100% - var(--app-sidebar-width, 0px));
+        transition: left .2s ease, width .2s ease;
+    }
+
+    // pages are positioned absolutely inside <main>, so move <main> itself
+    .appMain {
+        margin-left: var(--app-sidebar-width, 0px);
+        width: calc(100% - var(--app-sidebar-width, 0px)) !important;
+        transition: margin-left .2s ease, width .2s ease;
+    }
+
+    .nowPlayingBar {
+        left: var(--app-sidebar-width, 0px);
+    }
+}

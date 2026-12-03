@@ -17,9 +17,9 @@ const LiveTv: FC = () => {
     const buttonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
-        // choose the channel list every time live tv is opened
+        // ask for the channel list only until one was picked; afterwards use the button
         getChannelTags().then(tags => setHasLists(tags.length > 1)).catch(() => setHasLists(false));
-        chooseChannelList().catch(() => { /* keep the current list */ });
+        chooseChannelList(null, { onlyIfNotChosen: true }).catch(() => { /* keep the current list */ });
 
         const onChange = (_e: unknown, newTag: string) => {
             setTag(newTag);

@@ -381,21 +381,21 @@ export default function (view, params) {
 
     function showChannelListButton() {
         getChannelTags().then(function (tags) {
-            const headerRight = document.querySelector('.skinHeader .headerRight');
-            if (tags.length < 2 || !headerRight || view.classList.contains('hide')) return;
+            if (tags.length < 2 || view.classList.contains('hide')) return;
             if (!channelListButton) {
+                // small floating button in the lower right corner (same place as in the modern layout)
                 channelListButton = document.createElement('button');
-                channelListButton.setAttribute('is', 'paper-icon-button-light');
+                channelListButton.setAttribute('is', 'emby-button');
                 channelListButton.type = 'button';
-                channelListButton.className = 'headerButton headerButtonRight btnChannelList';
-                channelListButton.style.cssText = 'width:auto;border-radius:999px;padding:0 .8em;gap:.35em;display:inline-flex;align-items:center;';
-                channelListButton.innerHTML = '<span class="material-icons playlist_play" aria-hidden="true"></span><span class="channelListLabel" style="font-size:.9em;"></span>';
+                channelListButton.className = 'raised button-submit btnChannelList';
+                channelListButton.style.cssText = 'position:fixed;right:24px;bottom:24px;z-index:1000;width:auto;margin:0;border-radius:999px;padding:.5em 1.1em;display:inline-flex;align-items:center;gap:.4em;';
+                channelListButton.innerHTML = '<span class="material-icons playlist_play" aria-hidden="true"></span><span class="channelListLabel"></span>';
                 channelListButton.addEventListener('click', function () {
                     chooseChannelList(null, { positionTo: channelListButton, force: true });
                 });
             }
             updateChannelListButton();
-            headerRight.insertBefore(channelListButton, headerRight.firstChild);
+            document.body.appendChild(channelListButton);
         });
     }
 
@@ -427,8 +427,8 @@ export default function (view, params) {
 
         if (!isViewRestored) {
             mainTabsManager.selectedTabIndex(initialTabIndex);
-            // choose the channel list every time live tv is opened (not when navigating back)
-            chooseChannelList();
+            // ask for the channel list only until one was picked; afterwards use the button
+            chooseChannelList(null, { onlyIfNotChosen: true });
         }
         showChannelListButton();
 

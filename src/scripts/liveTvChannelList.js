@@ -11,6 +11,8 @@ import Events from 'utils/events';
 
 const STORAGE_PREFIX = 'livetv-channeltag';
 const ALL_ID = '__all__';
+/** Stored value for "all channels" - distinguishes "chosen: all" from "never chosen". */
+const ALL_STORED = '*';
 
 /** Object that fires the "change" event whenever the selected channel list changes. */
 export const channelListEvents = {};
@@ -29,9 +31,21 @@ export function getSelectedTag(apiClient) {
     const client = getClient(apiClient);
     if (!client?.getCurrentUserId()) return '';
     try {
-        return localStorage.getItem(storageKey(client)) || '';
+        const value = localStorage.getItem(storageKey(client)) || '';
+        return value === ALL_STORED ? '' : value;
     } catch {
         return '';
+    }
+}
+
+/** True once the user has picked a channel list on this device (including "all channels"). */
+export function hasChosenChannelList(apiClient) {
+    const client = getClient(apiClient);
+    if (!client?.getCurrentUserId()) return false;
+    try {
+        return localStorage.getItem(storageKey(client)) !== null;
+    } catch {
+        return false;
     }
 }
 
@@ -39,11 +53,7 @@ export function setSelectedTag(apiClient, tag) {
     const client = getClient(apiClient);
     const previous = getSelectedTag(client);
     try {
-        if (tag) {
-            localStorage.setItem(storageKey(client), tag);
-        } else {
-            localStorage.removeItem(storageKey(client));
-        }
+        localStorage.setItem(storageKey(client), tag || ALL_STORED);
     } catch {
         // storage not available - selection only lasts for this page
     }
@@ -88,7 +98,8 @@ export function getChannelTags(apiClient) {
  * Shows the channel list selection when there is more than one tag.
  * Resolves to true when the selection changed.
  * @param {Object|null} [apiClient]
- * @param {{ positionTo?: Element|null, force?: boolean }} [options]
+ * @param {{ positionTo?: Element|null, force?: boolean, onlyIfNotChosen?: boolean }} [options]
+ *   onlyIfNotChosen: only ask when no list was picked on this device yet (opening live tv)
  * @returns {Promise<boolean>}
  */
 export async function chooseChannelList(apiClient, options = {}) {
@@ -96,9 +107,14 @@ export async function chooseChannelList(apiClient, options = {}) {
     const tags = await getChannelTags(client);
     const current = getSelectedTag(client);
 
-    // tag was removed from all tuners -> fall back to all channels
-    if (current && !tags.some(t => t.toLowerCase() === current.toLowerCase())) {
+    // tag was removed from all tuners -> ask again
+    const stale = current && !tags.some(t => t.toLowerCase() === current.toLowerCase());
+    if (stale) {
         setSelectedTag(client, '');
+    }
+
+    if (options.onlyIfNotChosen && hasChosenChannelList(client) && !stale) {
+        return false;
     }
 
     if (tags.length < 2 && !(options.force && tags.length)) {
@@ -122,7 +138,7 @@ export async function chooseChannelList(apiClient, options = {}) {
     }
 
     const tag = id === ALL_ID ? '' : id;
-    if (tag.toLowerCase() === selected) return false;
-    setSelectedTag(client, tag);
-    return true;
+    const changed = tag.toLowerCase() !== selected;
+    setSelectedTag(client, tag); // also remembers "all channels" as a choice
+    return changed;
 }

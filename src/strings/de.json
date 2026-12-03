@@ -1949,5 +1949,9 @@
     "LabelTunerTags": "Tags",
     "TunerTagsHelp": "Durch Komma getrennt. Alle Kanäle dieses Tuners erhalten diese Tags, z. B. um getrennte Senderlisten anzuzeigen.",
     "HeaderChooseChannelList": "Senderliste wählen",
-    "AllChannelLists": "Alle Sender"
+    "AllChannelLists": "Alle Sender",
+    "SidebarExpand": "Seitenleiste ausklappen",
+    "SidebarCollapse": "Seitenleiste einklappen",
+    "SidebarDragHint": "Zum Sortieren ziehen",
+    "SidebarResetOrder": "Reihenfolge zurücksetzen"
 }

@@ -57,6 +57,7 @@ function fillTunerHostInfo(view, info) {
     view.querySelector('.txtDevicePath').value = info.Url || '';
     view.querySelector('.txtFriendlyName').value = info.FriendlyName || '';
     view.querySelector('.txtUserAgent').value = info.UserAgent || '';
+    view.querySelector('.txtTags').value = (info.Tags || []).join(', ');
     view.querySelector('.fldDeviceId').value = info.DeviceId || '';
     view.querySelector('.chkFavorite').checked = info.ImportFavoritesOnly;
     view.querySelector('.chkTranscode').checked = info.AllowHWTranscoding;
@@ -75,6 +76,7 @@ function submitForm(page) {
         Type: page.querySelector('.selectType').value,
         Url: page.querySelector('.txtDevicePath').value || null,
         UserAgent: page.querySelector('.txtUserAgent').value || null,
+        Tags: page.querySelector('.txtTags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean),
         FriendlyName: page.querySelector('.txtFriendlyName').value || null,
         DeviceId: page.querySelector('.fldDeviceId').value || null,
         TunerCount: page.querySelector('.txtTunerCount').value || 0,

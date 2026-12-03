@@ -1945,5 +1945,9 @@
     "LabelPlayerSizes": "Player sizes",
     "LabelPlaybackQuality": "Frame dropped / corrupted",
     "AudioLanguages": "Audio languages",
-    "SubtitleLanguages": "Subtitle languages"
+    "SubtitleLanguages": "Subtitle languages",
+    "LabelTunerTags": "Tags",
+    "TunerTagsHelp": "Comma separated. All channels of this tuner get these tags, e.g. to show separate channel lists.",
+    "HeaderChooseChannelList": "Choose channel list",
+    "AllChannelLists": "All channels"
 }

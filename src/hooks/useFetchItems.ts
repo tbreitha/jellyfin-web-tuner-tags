@@ -15,6 +15,7 @@ import { getStudioApi } from '@jellyfin/sdk/lib/utils/api/studio-api';
 import { getShowApi } from '@jellyfin/sdk/lib/utils/api/show-api';
 import { getPlaylistApi } from '@jellyfin/sdk/lib/utils/api/playlist-api';
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
+import { getTagRequestOptions } from 'scripts/liveTvChannelList';
 import { getLiveTvApi } from '@jellyfin/sdk/lib/utils/api/live-tv-api';
 import { getUserDataApi } from '@jellyfin/sdk/lib/utils/api/user-data-api';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -287,9 +288,9 @@ const fetchGetItemsViewByType = async (
                         isFavorite,
                         enableImageTypes: [ImageType.Primary]
                     },
-                    {
+                    getTagRequestOptions({
                         signal: options?.signal
-                    }
+                    })
                 );
                 break;
             }
@@ -621,9 +622,9 @@ const fetchGetSectionItems = async (
                             ],
                             ...section.parametersOptions
                         },
-                        {
+                        getTagRequestOptions({
                             signal: options?.signal
-                        }
+                        })
                     )
                 ).data.Items;
                 break;
@@ -643,9 +644,9 @@ const fetchGetSectionItems = async (
                             ],
                             ...section.parametersOptions
                         },
-                        {
+                        getTagRequestOptions({
                             signal: options?.signal
-                        }
+                        })
                     )
                 ).data.Items;
                 break;

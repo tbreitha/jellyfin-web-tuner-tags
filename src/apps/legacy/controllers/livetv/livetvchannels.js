@@ -4,6 +4,7 @@ import libraryBrowser from 'scripts/libraryBrowser';
 import loading from 'components/loading/loading';
 import * as userSettings from 'scripts/settings/userSettings';
 import Events from 'utils/events';
+import { addTagFilter } from 'scripts/liveTvChannelList';
 import { setFilterStatus } from 'components/filterdialog/filterIndicator';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
@@ -122,7 +123,8 @@ export default function (view, params, tabContent) {
 
         const apiClient = ApiClient;
         query.UserId = apiClient.getCurrentUserId();
-        return apiClient.getLiveTvChannels(query).then(function (result) {
+        // channel list filter on a copy, so it is not counted as a user filter
+        return apiClient.getLiveTvChannels(addTagFilter({ ...query }, apiClient)).then(function (result) {
             renderChannels(context, result);
             loading.hide();
             isLoading = false;
@@ -141,6 +143,11 @@ export default function (view, params, tabContent) {
     });
 
     self.renderTab = function () {
+        reloadItems(tabContent);
+    };
+
+    self.onChannelListChange = function () {
+        getQuery().StartIndex = 0;
         reloadItems(tabContent);
     };
 }

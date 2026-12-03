@@ -19,6 +19,12 @@ export default function (view, params, tabContent) {
         }
     };
 
+    self.onChannelListChange = function () {
+        if (guideInstance) {
+            guideInstance.refresh();
+        }
+    };
+
     self.onHide = function () {
         if (guideInstance) {
             guideInstance.pause();

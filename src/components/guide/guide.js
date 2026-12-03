@@ -18,6 +18,7 @@ import imageLoader from '../images/imageLoader';
 import layoutManager from '../layoutManager';
 import itemShortcuts from '../shortcuts';
 import dom from '../../utils/dom';
+import { addTagFilter } from '../../scripts/liveTvChannelList';
 
 import './guide.scss';
 import './programs.scss';
@@ -230,6 +231,7 @@ function Guide(options) {
         };
 
         channelQuery.UserId = apiClient.getCurrentUserId();
+        addTagFilter(channelQuery, apiClient);
 
         const channelLimit = 500;
         currentChannelLimit = channelLimit;

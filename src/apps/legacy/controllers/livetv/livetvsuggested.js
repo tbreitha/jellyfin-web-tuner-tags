@@ -9,6 +9,10 @@ import inputManager from 'scripts/inputManager';
 import * as userSettings from 'scripts/settings/userSettings';
 import { LibraryTab } from 'types/libraryTab';
 import Dashboard from 'utils/dashboard';
+import Events from 'utils/events';
+import {
+    addTagFilter, channelListEvents, CHANNEL_LIST_CHANGE, chooseChannelList, getChannelTags, getSelectedTagLabel
+} from 'scripts/liveTvChannelList';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-tabs/emby-tabs';
@@ -36,7 +40,7 @@ function loadRecommendedPrograms(page) {
         limit *= 2;
     }
 
-    ApiClient.getLiveTvRecommendedPrograms({
+    ApiClient.getLiveTvRecommendedPrograms(addTagFilter({
         userId: Dashboard.getCurrentUserId(),
         IsAiring: true,
         limit: limit,
@@ -44,7 +48,7 @@ function loadRecommendedPrograms(page) {
         EnableImageTypes: 'Primary,Thumb,Backdrop',
         EnableTotalRecordCount: false,
         Fields: 'ChannelInfo,PrimaryImageAspectRatio'
-    }).then(function (result) {
+    })).then(function (result) {
         renderItems(page, result.Items, 'activeProgramItems', 'play', {
             showAirDateTime: false,
             showAirEndTime: true
@@ -60,7 +64,7 @@ function loadRecommendedPrograms(page) {
 function reload(page, enableFullRender) {
     if (enableFullRender) {
         loadRecommendedPrograms(page);
-        ApiClient.getLiveTvPrograms({
+        ApiClient.getLiveTvPrograms(addTagFilter({
             userId: Dashboard.getCurrentUserId(),
             HasAired: false,
             limit: getLimit(),
@@ -72,10 +76,10 @@ function reload(page, enableFullRender) {
             EnableTotalRecordCount: false,
             Fields: 'ChannelInfo,PrimaryImageAspectRatio',
             EnableImageTypes: 'Primary,Thumb'
-        }).then(function (result) {
+        })).then(function (result) {
             renderItems(page, result.Items, 'upcomingEpisodeItems');
         });
-        ApiClient.getLiveTvPrograms({
+        ApiClient.getLiveTvPrograms(addTagFilter({
             userId: Dashboard.getCurrentUserId(),
             HasAired: false,
             limit: getLimit(),
@@ -83,14 +87,14 @@ function reload(page, enableFullRender) {
             EnableTotalRecordCount: false,
             Fields: 'ChannelInfo',
             EnableImageTypes: 'Primary,Thumb'
-        }).then(function (result) {
+        })).then(function (result) {
             renderItems(page, result.Items, 'upcomingTvMovieItems', null, {
                 shape: getPortraitShape(enableScrollX()),
                 preferThumb: null,
                 showParentTitle: false
             });
         });
-        ApiClient.getLiveTvPrograms({
+        ApiClient.getLiveTvPrograms(addTagFilter({
             userId: Dashboard.getCurrentUserId(),
             HasAired: false,
             limit: getLimit(),
@@ -98,10 +102,10 @@ function reload(page, enableFullRender) {
             EnableTotalRecordCount: false,
             Fields: 'ChannelInfo,PrimaryImageAspectRatio',
             EnableImageTypes: 'Primary,Thumb'
-        }).then(function (result) {
+        })).then(function (result) {
             renderItems(page, result.Items, 'upcomingSportsItems');
         });
-        ApiClient.getLiveTvPrograms({
+        ApiClient.getLiveTvPrograms(addTagFilter({
             userId: Dashboard.getCurrentUserId(),
             HasAired: false,
             limit: getLimit(),
@@ -109,10 +113,10 @@ function reload(page, enableFullRender) {
             EnableTotalRecordCount: false,
             Fields: 'ChannelInfo,PrimaryImageAspectRatio',
             EnableImageTypes: 'Primary,Thumb'
-        }).then(function (result) {
+        })).then(function (result) {
             renderItems(page, result.Items, 'upcomingKidsItems');
         });
-        ApiClient.getLiveTvPrograms({
+        ApiClient.getLiveTvPrograms(addTagFilter({
             userId: Dashboard.getCurrentUserId(),
             HasAired: false,
             limit: getLimit(),
@@ -120,7 +124,7 @@ function reload(page, enableFullRender) {
             EnableTotalRecordCount: false,
             Fields: 'ChannelInfo,PrimaryImageAspectRatio',
             EnableImageTypes: 'Primary,Thumb'
-        }).then(function (result) {
+        })).then(function (result) {
             renderItems(page, result.Items, 'upcomingNewsItems', null, {
                 showParentTitleOrTitle: true,
                 showTitle: false,
@@ -363,6 +367,57 @@ export default function (view, params) {
     let currentTabController;
     const tabControllers = [];
     const renderedTabs = [];
+
+    // ---- channel list (tuner tags) ----
+    let channelListButton;
+
+    function updateChannelListButton() {
+        if (channelListButton) {
+            const label = getSelectedTagLabel();
+            channelListButton.title = globalize.translate('HeaderChooseChannelList') + ': ' + label;
+            channelListButton.querySelector('.channelListLabel').textContent = label;
+        }
+    }
+
+    function showChannelListButton() {
+        getChannelTags().then(function (tags) {
+            const headerRight = document.querySelector('.skinHeader .headerRight');
+            if (tags.length < 2 || !headerRight || view.classList.contains('hide')) return;
+            if (!channelListButton) {
+                channelListButton = document.createElement('button');
+                channelListButton.setAttribute('is', 'paper-icon-button-light');
+                channelListButton.type = 'button';
+                channelListButton.className = 'headerButton headerButtonRight btnChannelList';
+                channelListButton.style.cssText = 'width:auto;border-radius:999px;padding:0 .8em;gap:.35em;display:inline-flex;align-items:center;';
+                channelListButton.innerHTML = '<span class="material-icons playlist_play" aria-hidden="true"></span><span class="channelListLabel" style="font-size:.9em;"></span>';
+                channelListButton.addEventListener('click', function () {
+                    chooseChannelList(null, { positionTo: channelListButton, force: true });
+                });
+            }
+            updateChannelListButton();
+            headerRight.insertBefore(channelListButton, headerRight.firstChild);
+        });
+    }
+
+    function hideChannelListButton() {
+        channelListButton?.remove();
+    }
+
+    function onChannelListChange() {
+        updateChannelListButton();
+        tabControllers.forEach(function (controller) {
+            if (controller && controller.onChannelListChange) {
+                controller.onChannelListChange();
+            }
+        });
+    }
+
+    Events.on(channelListEvents, CHANNEL_LIST_CHANGE, onChannelListChange);
+
+    self.onChannelListChange = function () {
+        reload(view.querySelector('.pageTabContent[data-index="0"]'), true);
+        lastFullRender = new Date().getTime();
+    };
     view.addEventListener('viewbeforeshow', function (evt) {
         isViewRestored = evt.detail.isRestored;
         initTabs();
@@ -372,7 +427,10 @@ export default function (view, params) {
 
         if (!isViewRestored) {
             mainTabsManager.selectedTabIndex(initialTabIndex);
+            // choose the channel list every time live tv is opened (not when navigating back)
+            chooseChannelList();
         }
+        showChannelListButton();
 
         inputManager.on(window, onInputCommand);
     });
@@ -382,8 +440,11 @@ export default function (view, params) {
         }
 
         inputManager.off(window, onInputCommand);
+        hideChannelListButton();
     });
     view.addEventListener('viewdestroy', function () {
+        Events.off(channelListEvents, CHANNEL_LIST_CHANGE, onChannelListChange);
+        hideChannelListButton();
         tabControllers.forEach(function (tabController) {
             if (tabController.destroy) {
                 tabController.destroy();

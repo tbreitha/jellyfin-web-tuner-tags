@@ -226,7 +226,17 @@ export default function (view, params) {
             previousTabController.onHide();
         }
 
-        loadTab(view, parseInt(evt.detail.selectedTabIndex, 10));
+        const index = parseInt(evt.detail.selectedTabIndex, 10);
+        // remember the view: opening live tv again shows it (on all devices)
+        const landingViews = [
+            LibraryTab.Programs, LibraryTab.Guide, LibraryTab.Channels,
+            LibraryTab.Recordings, LibraryTab.Schedule, LibraryTab.SeriesTimers
+        ];
+        if (landingViews[index]) {
+            userSettings.set('landing-livetv', landingViews[index]);
+        }
+
+        loadTab(view, index);
     }
 
     function getTabContainers() {

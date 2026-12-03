@@ -10,13 +10,14 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { LibraryRoutes } from 'apps/modern/features/libraries/constants/libraryRoutes';
 import useCurrentTab from 'hooks/useCurrentTab';
 import globalize from 'lib/globalize';
+import * as userSettings from 'scripts/settings/userSettings';
 
 const LIBRARY_VIEW_MENU_ID = 'library-view-menu';
 
 const LibraryViewMenu: FC = () => {
     const location = useLocation();
     const [ searchParams, setSearchParams ] = useSearchParams();
-    const { activeTab } = useCurrentTab();
+    const { activeTab, settingsKey } = useCurrentTab();
 
     const [ menuAnchorEl, setMenuAnchorEl ] = useState<null | HTMLElement>(null);
     const isMenuOpen = Boolean(menuAnchorEl);
@@ -64,6 +65,8 @@ const LibraryViewMenu: FC = () => {
                         onClick={() => {
                             searchParams.set('tab', `${tab.index}`);
                             setSearchParams(searchParams);
+                            // remember the view: opening the library again shows it (on all devices)
+                            if (settingsKey) userSettings.set('landing-' + settingsKey, tab.view);
                             onMenuClose();
                         }}
                         selected={tab.index === currentTab.index}

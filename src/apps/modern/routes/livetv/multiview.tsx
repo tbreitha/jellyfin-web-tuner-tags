@@ -345,7 +345,8 @@ const Multiview: FC = () => {
                 const s = saved[i];
                 // gespeicherte Liste nur, wenn es sie noch gibt und keine andere Kachel sie hat
                 const tag = s && t.includes(s.tag) && !list.some(c => c.tag === s.tag) ? s.tag : (t.find(x => !list.some(c => c.tag === x)) || '');
-                list.push({ tag, channelId: s && s.tag === tag ? s.channelId : '' });
+                // Sender nicht übernehmen: Multiview startet immer ohne Stream (Wunsch: jedes Mal selbst wählen)
+                list.push({ tag, channelId: '' });
             }
             setTags(t);
             setChoices(list);

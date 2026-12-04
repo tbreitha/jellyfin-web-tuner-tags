@@ -3526,9 +3526,51 @@ export class PlaybackManager {
                 }
             }
 
+            // Live TV: switch to the same channel from another channel list (server option "fallback channels")
+            if (streamInfo?.item?.Type === BaseItemKind.TvChannel && !error.fallbackChecked) {
+                tryChannelFallback(player, streamInfo.item).then(started => {
+                    if (!started) {
+                        onPlaybackError.call(player, e, { ...error, fallbackChecked: true });
+                    }
+                });
+                return;
+            }
+
             Events.trigger(self, 'playbackerror', [errorType]);
 
             onPlaybackStopped.call(player, e, `.${errorType}`);
+        }
+
+        // channels already tried in the current fallback chain (reset after 2 minutes)
+        let channelFallbackState = null;
+
+        async function tryChannelFallback(player, item) {
+            const now = Date.now();
+            if (!channelFallbackState || now - channelFallbackState.time > 120000) {
+                channelFallbackState = { tried: new Set(), time: now };
+            }
+            channelFallbackState.time = now;
+            channelFallbackState.tried.add(item.Id);
+
+            try {
+                const apiClient = ServerConnections.getApiClient(item.ServerId);
+                const userId = apiClient.getCurrentUserId();
+                const ids = await apiClient.getJSON(apiClient.getUrl(`LiveTv/Channels/${item.Id}/Fallbacks`, { userId }));
+                const next = (Array.isArray(ids) ? ids : []).find(id => !channelFallbackState.tried.has(id));
+                if (!next) return false;
+                channelFallbackState.tried.add(next);
+
+                const channel = await apiClient.getItem(userId, next);
+                console.warn('[playbackmanager] channel fallback:', item.Name, '->', channel.Name, channel.Id);
+                import('../toast/toast').then(({ default: toast }) => {
+                    toast(globalize.translate('ChannelFallbackStarted', channel.Name));
+                });
+                await self.play({ items: [channel], serverId: item.ServerId });
+                return true;
+            } catch (err) {
+                console.warn('[playbackmanager] channel fallback failed', err);
+                return false;
+            }
         }
 
         function onPlaybackStopped(e, displayErrorCode) {

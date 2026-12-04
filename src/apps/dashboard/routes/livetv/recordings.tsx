@@ -237,6 +237,20 @@ export const Component = () => {
                                 <MenuItem value='14'>14</MenuItem>
                             </TextField>
 
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='EnableChannelFailover'
+                                            checked={!!(config as LiveTvOptions & { EnableChannelFailover?: boolean }).EnableChannelFailover}
+                                            onChange={onCheckboxChange}
+                                        />
+                                    }
+                                    label={globalize.translate('LabelEnableChannelFailover')}
+                                />
+                                <FormHelperText>{globalize.translate('EnableChannelFailoverHelp')}</FormHelperText>
+                            </FormControl>
+
                             <TextField
                                 name='RecordingPath'
                                 label={globalize.translate('LabelRecordingPath')}

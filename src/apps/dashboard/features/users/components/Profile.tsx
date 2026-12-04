@@ -18,7 +18,11 @@ import { useUpdateUser } from 'apps/dashboard/features/users/api/useUpdateUser';
 import { useUpdateUserPolicy } from 'apps/dashboard/features/users/api/useUpdateUserPolicy';
 import { useNetworkConfig } from 'apps/dashboard/features/users/api/useNetworkConfig';
 import Toast from 'apps/dashboard/components/Toast';
-import { ServerConnections } from 'lib/jellyfin-apiclient';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
+import { useNamedConfiguration } from 'hooks/useNamedConfiguration';
+import type { LiveTvOptions } from '@jellyfin/sdk/lib/generated-client/models/live-tv-options';
 
 interface ProfileProps {
     userDto: UserDto;
@@ -39,21 +43,20 @@ const Profile = ({ userDto }: ProfileProps) => {
     // Senderlisten (Tuner-Tags) für diesen Benutzer; nichts angehakt = alle
     const [ liveTvTags, setLiveTvTags ] = useState<string[]>([]);
     const [ allowedLiveTvTags, setAllowedLiveTvTags ] = useState<string[]>([]);
+    const allowedLiveTvTagsRef = useRef<string[]>([]);
+    allowedLiveTvTagsRef.current = allowedLiveTvTags;
 
+    const { data: liveTvConfig } = useNamedConfiguration<LiveTvOptions>('livetv');
     useEffect(() => {
-        const client = ServerConnections.currentApiClient();
-        if (!client) return;
-        client.getNamedConfiguration('livetv').then((config: { TunerHosts?: { Tags?: string[] }[] }) => {
-            const seen = new Map<string, string>();
-            for (const tuner of config?.TunerHosts || []) {
-                for (const tag of tuner.Tags || []) {
-                    const t = tag.trim();
-                    if (t && !seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t);
-                }
+        const seen = new Map<string, string>();
+        for (const tuner of liveTvConfig?.TunerHosts || []) {
+            for (const tag of (tuner as { Tags?: string[] | null }).Tags || []) {
+                const t = tag.trim();
+                if (t && !seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t);
             }
-            setLiveTvTags([...seen.values()].sort((a, b) => a.localeCompare(b)));
-        }).catch(() => setLiveTvTags([]));
-    }, []);
+        }
+        setLiveTvTags([ ...seen.values() ].sort((a, b) => a.localeCompare(b)));
+    }, [ liveTvConfig ]);
 
     useEffect(() => {
         const policy = userDto?.Policy as { AllowedLiveTvTags?: string[] | null } | undefined;
@@ -279,10 +282,7 @@ const Profile = ({ userDto }: ProfileProps) => {
             user.Policy.EnableContentDeletion = (page.querySelector('.chkEnableDeleteAllFolders') as HTMLInputElement).checked;
             user.Policy.EnableContentDeletionFromFolders = user.Policy.EnableContentDeletion ? [] : getCheckedElementDataIds(page.querySelectorAll('.chkFolder'));
             user.Policy.SyncPlayAccess = (page.querySelector('#selectSyncPlayAccess') as HTMLSelectElement).value as SyncPlayUserAccessType;
-            (user.Policy as { AllowedLiveTvTags?: string[] }).AllowedLiveTvTags = Array.from(page.querySelectorAll<HTMLInputElement>('.chkLiveTvTag'))
-                .filter(c => c.checked)
-                .map(c => c.getAttribute('data-tag') || '')
-                .filter(Boolean);
+            (user.Policy as { AllowedLiveTvTags?: string[] }).AllowedLiveTvTags = [ ...allowedLiveTvTagsRef.current ];
 
             updateUser.mutate({ userId: user.Id, userDto: user }, {
                 onSuccess: () => {
@@ -455,21 +455,22 @@ const Profile = ({ userDto }: ProfileProps) => {
                             <h3 className='checkboxListLabel'>
                                 {globalize.translate('HeaderLiveTvChannelLists')}
                             </h3>
-                            <div className='checkboxList paperList' style={{ padding: '.5em 1em' }}>
+                            <FormGroup sx={{ px: 2, py: 1 }}>
                                 {liveTvTags.map(tag => (
-                                    <label key={tag}>
-                                        <input
-                                            type='checkbox'
-                                            is='emby-checkbox'
-                                            className='chkLiveTvTag'
-                                            data-tag={tag}
-                                            checked={allowedLiveTvTags.some(t => t.toLowerCase() === tag.toLowerCase())}
-                                            onChange={onLiveTvTagChange}
-                                        />
-                                        <span>{tag}</span>
-                                    </label>
+                                    <FormControlLabel
+                                        key={tag}
+                                        label={tag}
+                                        control={
+                                            <Checkbox
+                                                className='chkLiveTvTag'
+                                                inputProps={{ 'data-tag': tag } as React.InputHTMLAttributes<HTMLInputElement>}
+                                                checked={allowedLiveTvTags.some(t => t.toLowerCase() === tag.toLowerCase())}
+                                                onChange={onLiveTvTagChange}
+                                            />
+                                        }
+                                    />
                                 ))}
-                            </div>
+                            </FormGroup>
                             <div className='fieldDescription'>
                                 {globalize.translate('LiveTvChannelListsHelp')}
                             </div>

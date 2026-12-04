@@ -1957,5 +1957,15 @@
     "LabelPreferEpgChannelImages": "Prefer channel images from guide data",
     "PreferEpgChannelImagesHelp": "If enabled, channel images from the guide data replace the images provided by the tuner (e.g. tvg-logo). If disabled, guide images are only used for channels without an own image.",
     "HeaderLiveTvChannelLists": "Channel lists",
-    "LiveTvChannelListsHelp": "The user only sees channels of these lists (tuner tags). Nothing checked = all channels."
+    "LiveTvChannelListsHelp": "The user only sees channels of these lists (tuner tags). Nothing checked = all channels.",
+    "LabelEnableChannelFailover": "Use fallback channels",
+    "EnableChannelFailoverHelp": "If a channel cannot be opened (stream dead, tuner busy), Jellyfin automatically switches to the same channel on another tuner, e.g. IPTV -> SAT. Matched by channel name.",
+    "ChannelFallbackStarted": "Channel unavailable – switching to {0}",
+    "Multiview": "Multiview",
+    "MultiviewLoading": "Opening channel …",
+    "MultiviewError": "Channel cannot be played",
+    "MultiviewChooseList": "Choose a channel list",
+    "MultiviewChooseChannel": "Choose a channel",
+    "MultiviewSound": "Sound on this view",
+    "MultiviewOneList": "Only one channel list available – each list allows only one stream at a time."
 }

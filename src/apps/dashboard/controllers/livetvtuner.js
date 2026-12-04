@@ -32,6 +32,7 @@ function fillTypes(view, currentId) {
 function reload(view, providerId) {
     view.querySelector('.txtDevicePath').value = '';
     view.querySelector('.chkFavorite').checked = false;
+    view.querySelector('.chkPreferEpgImages').checked = false;
     view.querySelector('.txtDevicePath').value = '';
 
     if (providerId) {
@@ -60,6 +61,7 @@ function fillTunerHostInfo(view, info) {
     view.querySelector('.txtTags').value = (info.Tags || []).join(', ');
     view.querySelector('.fldDeviceId').value = info.DeviceId || '';
     view.querySelector('.chkFavorite').checked = info.ImportFavoritesOnly;
+    view.querySelector('.chkPreferEpgImages').checked = !!info.PreferEpgChannelImages;
     view.querySelector('.chkTranscode').checked = info.AllowHWTranscoding;
     view.querySelector('.chkStreamLoop').checked = info.EnableStreamLooping;
     view.querySelector('.chkFmp4Container').checked = info.AllowFmp4TranscodingContainer;
@@ -82,6 +84,7 @@ function submitForm(page) {
         TunerCount: page.querySelector('.txtTunerCount').value || 0,
         FallbackMaxStreamingBitrate: parseInt(1e6 * parseFloat(page.querySelector('.txtFallbackMaxStreamingBitrate').value || '30'), 10),
         ImportFavoritesOnly: page.querySelector('.chkFavorite').checked,
+        PreferEpgChannelImages: page.querySelector('.chkPreferEpgImages').checked,
         AllowHWTranscoding: page.querySelector('.chkTranscode').checked,
         AllowFmp4TranscodingContainer: page.querySelector('.chkFmp4Container').checked,
         AllowStreamSharing: page.querySelector('.chkStreamSharing').checked,

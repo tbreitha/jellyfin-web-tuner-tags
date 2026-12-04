@@ -1953,5 +1953,7 @@
     "SidebarExpand": "Expand sidebar",
     "SidebarCollapse": "Collapse sidebar",
     "SidebarDragHint": "Drag to reorder",
-    "SidebarResetOrder": "Reset order"
+    "SidebarResetOrder": "Reset order",
+    "LabelPreferEpgChannelImages": "Prefer channel images from guide data",
+    "PreferEpgChannelImagesHelp": "If enabled, channel images from the guide data replace the images provided by the tuner (e.g. tvg-logo). If disabled, guide images are only used for channels without an own image."
 }

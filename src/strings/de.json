@@ -1953,5 +1953,7 @@
     "SidebarExpand": "Seitenleiste ausklappen",
     "SidebarCollapse": "Seitenleiste einklappen",
     "SidebarDragHint": "Zum Sortieren ziehen",
-    "SidebarResetOrder": "Reihenfolge zurücksetzen"
+    "SidebarResetOrder": "Reihenfolge zurücksetzen",
+    "LabelPreferEpgChannelImages": "Senderlogos aus den EPG-Daten bevorzugen",
+    "PreferEpgChannelImagesHelp": "Wenn aktiviert, ersetzen die Senderlogos aus den EPG-Daten die Logos des Tuners (z. B. tvg-logo). Wenn deaktiviert, werden EPG-Logos nur für Sender ohne eigenes Logo verwendet."
 }

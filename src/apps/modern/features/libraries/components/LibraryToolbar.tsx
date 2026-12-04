@@ -1,4 +1,5 @@
 import FilterAltOff from '@mui/icons-material/FilterAltOff';
+import PlaylistPlay from '@mui/icons-material/PlaylistPlay';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonGroup from '@mui/material/ButtonGroup';
@@ -15,6 +16,7 @@ import { useUserSettings } from 'hooks/useUserSettings';
 import globalize from 'lib/globalize';
 import type { LibraryViewSettings } from 'types/library';
 import { LibraryTab } from 'types/libraryTab';
+import { chooseChannelList, getSelectedTagLabel } from 'scripts/liveTvChannelList';
 
 import FilterButton from './filter/FilterButton';
 import LibraryViewMenu from './LibraryViewMenu';
@@ -94,6 +96,22 @@ const LibraryToolbar: FC = () => {
 
     if (!isLibraryPath) return null;
 
+    // Live TV: gewählte Senderliste (Tuner-Tag) anzeigen, Klick = Liste wählen
+    const channelListChip = collectionType === 'livetv' ? (
+        <Chip
+            icon={<PlaylistPlay />}
+            label={getSelectedTagLabel()}
+            title={globalize.translate('HeaderChooseChannelList')}
+            variant='outlined'
+            // eslint-disable-next-line react/jsx-no-bind
+            onClick={e => {
+                chooseChannelList(null, { positionTo: e.currentTarget, force: true })
+                    .catch(() => { /* keep the current list */ });
+            }}
+            sx={{ marginLeft: 1 }}
+        />
+    ) : null;
+
     return (
         <Toolbar
             variant='dense'
@@ -105,6 +123,8 @@ const LibraryToolbar: FC = () => {
             }}
         >
             <LibraryViewMenu />
+
+            {MENU_ONLY_VIEWS.includes(viewType) && channelListChip}
 
             {!MENU_ONLY_VIEWS.includes(viewType) && (
                 <>
@@ -124,6 +144,7 @@ const LibraryToolbar: FC = () => {
                         }}
                     >
                         <Chip label={itemCountDisplay} />
+                        {channelListChip}
 
                         {hasFilters && (
                             <Button

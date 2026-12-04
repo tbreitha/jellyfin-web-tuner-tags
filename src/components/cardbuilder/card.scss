@@ -894,6 +894,43 @@ button::-moz-focus-inner {
     background-size: contain;
 }
 
+/* stylelint-disable-next-line no-descending-specificity */
 .channelLogoCard .cardScalable {
     background-color: transparent;
+}
+
+/* Kanal-Kacheln enger: bis zu 8 pro Reihe (Wunsch), auf schmalen Bildschirmen weniger */
+.channelLogoCard.backdropCard {
+    width: 50%;
+}
+
+@media (min-width: 25em) {
+    .channelLogoCard.backdropCard {
+        width: 33.333%;
+    }
+}
+
+@media (min-width: 48.125em) {
+    .channelLogoCard.backdropCard {
+        width: 25%;
+    }
+}
+
+@media (min-width: 62.5em) {
+    .channelLogoCard.backdropCard {
+        width: 16.666%;
+    }
+}
+
+@media (min-width: 75em) {
+    .channelLogoCard.backdropCard {
+        width: 12.5%;
+    }
+}
+
+/* Ersatzschrift für Sender ohne Logo passend zur kleineren Kachel */
+.channelLogoCard .cardImageContainer > .cardDefaultText {
+    font-size: 1.15em;
+    line-height: 1.2;
+    padding: 0 .4em;
 }

@@ -1967,5 +1967,6 @@
     "MultiviewChooseList": "Senderliste wählen",
     "MultiviewChooseChannel": "Sender wählen",
     "MultiviewSound": "Ton auf diesem Bild",
-    "MultiviewOneList": "Nur eine Senderliste vorhanden – je Liste ist nur ein Stream gleichzeitig möglich."
+    "MultiviewOneList": "Nur eine Senderliste vorhanden – je Liste ist nur ein Stream gleichzeitig möglich.",
+    "ChannelList": "Senderliste"
 }

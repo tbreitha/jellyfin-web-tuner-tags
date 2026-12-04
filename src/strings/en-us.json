@@ -1967,5 +1967,6 @@
     "MultiviewChooseList": "Choose a channel list",
     "MultiviewChooseChannel": "Choose a channel",
     "MultiviewSound": "Sound on this view",
-    "MultiviewOneList": "Only one channel list available – each list allows only one stream at a time."
+    "MultiviewOneList": "Only one channel list available – each list allows only one stream at a time.",
+    "ChannelList": "Channel list"
 }

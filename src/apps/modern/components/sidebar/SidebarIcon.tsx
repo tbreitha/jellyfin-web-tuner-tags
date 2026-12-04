@@ -4,6 +4,8 @@ import AutoStoriesOutlined from '@mui/icons-material/AutoStoriesOutlined';
 import CollectionsBookmarkOutlined from '@mui/icons-material/CollectionsBookmarkOutlined';
 import FavoriteBorderOutlined from '@mui/icons-material/FavoriteBorderOutlined';
 import FolderOutlined from '@mui/icons-material/FolderOutlined';
+import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
+import PlaylistPlayOutlined from '@mui/icons-material/PlaylistPlayOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import LibraryMusicOutlined from '@mui/icons-material/LibraryMusicOutlined';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
@@ -19,7 +21,7 @@ import Icon from '@mui/material/Icon';
 import React, { type FC } from 'react';
 
 /** Kind of a sidebar entry - decides the symbol. */
-export type SidebarKind = CollectionType | 'mixed' | 'home' | 'favorites' | 'dashboard' | 'link' | 'folder';
+export type SidebarKind = CollectionType | 'mixed' | 'home' | 'favorites' | 'dashboard' | 'link' | 'folder' | 'multiview' | 'channellist';
 
 const ICONS: Record<string, React.ReactElement> = {
     home: <HomeOutlined />,
@@ -27,6 +29,8 @@ const ICONS: Record<string, React.ReactElement> = {
     dashboard: <AdminPanelSettingsOutlined />,
     link: <LinkOutlined />,
     folder: <FolderOutlined />,
+    multiview: <GridViewOutlined />,
+    channellist: <PlaylistPlayOutlined />,
     [CollectionType.Movies]: <MovieOutlined />,
     [CollectionType.Tvshows]: <TvOutlined />,
     [CollectionType.Livetv]: <LiveTvOutlined />,

@@ -23,7 +23,60 @@ import { getChannelTags } from 'scripts/liveTvChannelList';
 const STORAGE_KEY = 'livetv-multiview';
 const MAX_TILES = 4;
 
-interface Channel { Id: string; Name: string; ChannelNumber?: string }
+interface Program { Name?: string; EpisodeTitle?: string; StartDate?: string; EndDate?: string }
+interface Channel { Id: string; Name: string; ChannelNumber?: string; ImageTags?: { Primary?: string }; CurrentProgram?: Program }
+
+const uhrzeit = (d?: string) => (d ? new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+
+/** Anteil der laufenden Sendung (0..100). */
+const fortschritt = (p?: Program) => {
+    if (!p?.StartDate || !p.EndDate) return 0;
+    const a = new Date(p.StartDate).getTime();
+    const e = new Date(p.EndDate).getTime();
+    return Math.max(0, Math.min(100, ((Date.now() - a) / Math.max(1, e - a)) * 100));
+};
+
+const logoUrl = (apiClient: ApiClient, c: Channel, hoehe: number) => (
+    c.ImageTags?.Primary ?
+        apiClient.getScaledImageUrl(c.Id, { type: 'Primary', maxHeight: hoehe * 2, tag: c.ImageTags.Primary }) :
+        ''
+);
+
+/** Logo, Name und laufende Sendung - für Auswahlliste und Einblendung. */
+const senderName = (c: Channel) => (c.ChannelNumber ? `${c.ChannelNumber}  ${c.Name}` : c.Name);
+
+const sendungText = (p: Program) => {
+    const folge = p.EpisodeTitle ? ' · ' + p.EpisodeTitle : '';
+    return `${uhrzeit(p.StartDate)}–${uhrzeit(p.EndDate)}  ${p.Name}${folge}`;
+};
+
+const SenderZeile: FC<{ apiClient: ApiClient; channel: Channel; gross?: boolean }> = ({ apiClient, channel, gross }) => {
+    const p = channel.CurrentProgram;
+    const h = gross ? 40 : 30;
+    const url = logoUrl(apiClient, channel, h);
+    return (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, width: '100%' }}>
+            <Box sx={{ width: h * 5 / 3, height: h, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {url ? <img src={url} alt='' style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 4 }} /> : null}
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography noWrap sx={{ fontSize: gross ? '1rem' : '.9rem', fontWeight: 600 }}>
+                    {senderName(channel)}
+                </Typography>
+                {p?.Name && (
+                    <>
+                        <Typography noWrap sx={{ fontSize: '.8rem', color: 'text.secondary' }}>
+                            {sendungText(p)}
+                        </Typography>
+                        <Box sx={{ mt: 0.4, height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,.15)', overflow: 'hidden' }}>
+                            <Box sx={{ width: `${fortschritt(p)}%`, height: '100%', bgcolor: 'primary.main' }} />
+                        </Box>
+                    </>
+                )}
+            </Box>
+        </Box>
+    );
+};
 interface TileChoice { tag: string; channelId: string }
 
 type ApiClient = NonNullable<ReturnType<typeof ServerConnections.currentApiClient>>;
@@ -61,6 +114,7 @@ const Tile: FC<{
     const boxRef = useRef<HTMLDivElement>(null);
     const [ channels, setChannels ] = useState<Channel[]>([]);
     const [ status, setStatus ] = useState('');
+    const [ einblenden, setEinblenden ] = useState(true);
 
     // Sender der gewählten Liste
     useEffect(() => {
@@ -68,15 +122,34 @@ const Tile: FC<{
             setChannels([]);
             return;
         }
-        apiClient.getJSON(apiClient.getUrl('LiveTv/Channels', {
+        let aktiv = true;
+        const laden = () => apiClient.getJSON(apiClient.getUrl('LiveTv/Channels', {
             userId: apiClient.getCurrentUserId(),
             tags: choice.tag,
-            enableImages: false,
+            enableImages: true,
+            imageTypeLimit: 1,
+            enableImageTypes: 'Primary',
             enableUserData: false,
-            addCurrentProgram: false
-        })).then((r: { Items?: Channel[] }) => setChannels(r.Items || []))
-            .catch(() => setChannels([]));
+            addCurrentProgram: true
+        })).then((r: { Items?: Channel[] }) => { if (aktiv) setChannels(r.Items || []); })
+            .catch(() => { if (aktiv) setChannels([]); });
+        void laden();
+        // EPG aktuell halten
+        const timer = window.setInterval(laden, 60000);
+        return () => {
+            aktiv = false;
+            window.clearInterval(timer);
+        };
     }, [ apiClient, choice.tag ]);
+
+    // Einblendung nach Senderwechsel ein paar Sekunden zeigen, danach nur beim Überfahren mit der Maus
+    useEffect(() => {
+        setEinblenden(true);
+        const t = window.setTimeout(() => setEinblenden(false), 6000);
+        return () => window.clearTimeout(t);
+    }, [ choice.channelId ]);
+
+    const aktuell = channels.find(c => c.Id === choice.channelId);
 
     // Stream starten / beenden
     useEffect(() => {
@@ -157,6 +230,11 @@ const Tile: FC<{
         if (videoRef.current) videoRef.current.muted = !active;
     }, [ active ]);
 
+    const renderSender = useCallback((id: unknown) => {
+        const c = channels.find(x => x.Id === id);
+        return c ? senderName(c) : '';
+    }, [ channels ]);
+
     const onTagChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         onChoice({ tag: e.target.value, channelId: '' });
     }, [ onChoice ]);
@@ -197,12 +275,20 @@ const Tile: FC<{
                     ))}
                 </TextField>
                 <TextField
-                    select size='small' value={choice.channelId} onChange={onChannelChange}
+                    select size='small' value={channels.some(c => c.Id === choice.channelId) ? choice.channelId : ''} onChange={onChannelChange}
                     label={globalize.translate('Channels')} sx={{ flex: 1, minWidth: 0 }} disabled={!choice.tag}
                     onClick={stopClick}
+                    slotProps={{
+                        select: {
+                            renderValue: renderSender,
+                            MenuProps: { slotProps: { paper: { sx: { maxHeight: '70vh', minWidth: 380 } } } }
+                        }
+                    }}
                 >
                     {channels.map(c => (
-                        <MenuItem key={c.Id} value={c.Id}>{c.ChannelNumber ? `${c.ChannelNumber}  ${c.Name}` : c.Name}</MenuItem>
+                        <MenuItem key={c.Id} value={c.Id} sx={{ py: 0.75 }}>
+                            <SenderZeile apiClient={apiClient} channel={c} />
+                        </MenuItem>
                     ))}
                 </TextField>
                 <IconButton onClick={onToggleSound} title={globalize.translate('MultiviewSound')}>
@@ -212,7 +298,7 @@ const Tile: FC<{
                     <Fullscreen />
                 </IconButton>
             </Box>
-            <Box sx={{ position: 'relative', flex: 1, minHeight: 0 }}>
+            <Box sx={{ position: 'relative', flex: 1, minHeight: 0, '&:hover .multiviewInfo': { opacity: 1 } }}>
                 {/* Live-TV ohne Untertitelspur */}
                 {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
                 <video
@@ -221,6 +307,18 @@ const Tile: FC<{
                     playsInline
                     style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
                 />
+                {aktuell && !status && (
+                    <Box
+                        className='multiviewInfo'
+                        sx={{
+                            position: 'absolute', left: 0, right: 0, bottom: 0, p: 1.25,
+                            background: 'linear-gradient(transparent, rgba(0,0,0,.85))',
+                            opacity: einblenden ? 1 : 0, transition: 'opacity .4s', pointerEvents: 'none'
+                        }}
+                    >
+                        <SenderZeile apiClient={apiClient} channel={aktuell} gross />
+                    </Box>
+                )}
                 {(status || !choice.channelId) && (
                     <Typography sx={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'grey.400' }}>
                         {status || globalize.translate(choice.tag ? 'MultiviewChooseChannel' : 'MultiviewChooseList')}
@@ -262,7 +360,7 @@ const Multiview: FC = () => {
         });
     }, []);
 
-    const onBack = useCallback(() => navigate('/livetv'), [ navigate ]);
+    const onBack = useCallback(() => navigate('/livetv?collectionType=livetv'), [ navigate ]);
 
     const cols = choices.length > 1 ? 2 : 1;
     const rows = choices.length > 2 ? 2 : 1;

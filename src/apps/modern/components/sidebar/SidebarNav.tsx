@@ -96,9 +96,18 @@ interface SidebarNavItemProps {
 }
 
 const SidebarNavItem: FC<SidebarNavItemProps> = ({ entry, collapsed, reorderable, isDragged, marker, handlers }) => {
-    const linkProps = entry.href ?
-        { component: 'a' as const, href: entry.href, target: '_blank', rel: 'noopener noreferrer' } :
-        { component: Link, to: entry.to || '/' };
+    const onAction = useCallback((e: React.MouseEvent<HTMLElement>) => {
+        entry.onClick?.(e.currentTarget);
+    }, [ entry ]);
+
+    let linkProps;
+    if (entry.onClick) {
+        linkProps = { component: 'button' as const, onClick: onAction };
+    } else if (entry.href) {
+        linkProps = { component: 'a' as const, href: entry.href, target: '_blank', rel: 'noopener noreferrer' };
+    } else {
+        linkProps = { component: Link, to: entry.to || '/' };
+    }
 
     const button = (
         <ListItemButton

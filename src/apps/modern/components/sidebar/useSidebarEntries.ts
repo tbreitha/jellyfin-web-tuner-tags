@@ -8,6 +8,9 @@ import { useWebConfig } from 'hooks/useWebConfig';
 import globalize from 'lib/globalize';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import Events from 'utils/events';
+import {
+    channelListEvents, CHANNEL_LIST_CHANGE, chooseChannelList, getChannelTags, getSelectedTagLabel
+} from 'scripts/liveTvChannelList';
 
 import type { SidebarKind } from './SidebarIcon';
 
@@ -24,6 +27,8 @@ export interface SidebarEntry {
     to?: string
     /** external link */
     href?: string
+    /** action instead of a link (e.g. choose the channel list) */
+    onClick?: (anchor: HTMLElement) => void
     selected: boolean
 }
 
@@ -54,6 +59,33 @@ export const useSidebarEntries = () => {
     const { data: userViewsData } = useUserViews({ userId: user?.Id });
     const webConfig = useWebConfig();
     const [ order, setOrder ] = useState<string[]>(readOrder);
+    // live tv channel lists (tuner tags): entries "Multiview" and "channel list" only with more than one list
+    const [ hasChannelLists, setHasChannelLists ] = useState(false);
+    const [ channelListLabel, setChannelListLabel ] = useState('');
+
+    useEffect(() => {
+        if (!user?.Id || !user.Policy?.EnableLiveTvAccess) {
+            setHasChannelLists(false);
+            return;
+        }
+        let active = true;
+        const update = () => {
+            setChannelListLabel(getSelectedTagLabel());
+            getChannelTags()
+                .then(tags => {
+                    if (active) setHasChannelLists(tags.length > 1);
+                })
+                .catch(() => {
+                    if (active) setHasChannelLists(false);
+                });
+        };
+        update();
+        Events.on(channelListEvents, CHANNEL_LIST_CHANGE, update);
+        return () => {
+            active = false;
+            Events.off(channelListEvents, CHANNEL_LIST_CHANGE, update);
+        };
+    }, [ user?.Id, user?.Policy?.EnableLiveTvAccess ]);
 
     // settings are loaded asynchronously after login and may change on another tab
     useEffect(() => {
@@ -94,6 +126,25 @@ export const useSidebarEntries = () => {
                     // live tv pages may be opened without the collectionType parameter (e.g. ?tab=2)
                     || (view.CollectionType === 'livetv' && pathname === '/livetv')
             });
+
+            if (view.CollectionType === 'livetv' && hasChannelLists) {
+                entries.push({
+                    key: 'livetv:multiview',
+                    label: globalize.translate('Multiview'),
+                    kind: 'multiview',
+                    to: '/livetv/multiview',
+                    selected: pathname === '/livetv/multiview'
+                }, {
+                    key: 'livetv:channellist',
+                    label: `${globalize.translate('ChannelList')}: ${channelListLabel}`,
+                    kind: 'channellist',
+                    onClick: anchor => {
+                        chooseChannelList(null, { positionTo: anchor, force: true })
+                            .catch(() => { /* keep the current list */ });
+                    },
+                    selected: false
+                });
+            }
         }
 
         for (const link of webConfig.menuLinks || []) {
@@ -117,17 +168,26 @@ export const useSidebarEntries = () => {
             });
         }
         return entries;
-    }, [ location, searchParams, userViewsData, webConfig.menuLinks, user?.Policy?.IsAdministrator ]);
+    }, [ location, searchParams, userViewsData, webConfig.menuLinks, user?.Policy?.IsAdministrator, hasChannelLists, channelListLabel ]);
 
     const entries = useMemo(() => {
-        const position = (key: string) => {
-            const i = order.indexOf(key);
-            return i === -1 ? Number.MAX_SAFE_INTEGER : i;
-        };
-        // stable sort: entries without a saved position keep their default order at the end
+        // entries without a saved position go directly behind their predecessor in the default order
+        // (e.g. new "Multiview" behind "Live TV"); at the end only if no predecessor has a position
+        const positions = new Map<string, number>();
+        let last = -1;
+        defaultEntries.forEach((entry, index) => {
+            const i = order.indexOf(entry.key);
+            if (i === -1) {
+                last += 0.001;
+                positions.set(entry.key, order.length ? last : index);
+            } else {
+                last = i;
+                positions.set(entry.key, i);
+            }
+        });
         return defaultEntries
             .map((entry, index) => ({ entry, index }))
-            .sort((a, b) => (position(a.entry.key) - position(b.entry.key)) || (a.index - b.index))
+            .sort((a, b) => ((positions.get(a.entry.key) ?? 0) - (positions.get(b.entry.key) ?? 0)) || (a.index - b.index))
             .map(({ entry }) => entry);
     }, [ defaultEntries, order ]);
 

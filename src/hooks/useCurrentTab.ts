@@ -8,7 +8,8 @@ const useCurrentTab = () => {
     const searchParamsTab = searchParams.get('tab');
     const libraryId = searchParams.get('topParentId');
     const collectionType = searchParams.get('collectionType');
-    const settingsKey = collectionType === 'livetv' ? 'livetv' : libraryId;
+    // Live TV can be opened without ?collectionType=livetv (e.g. back from multiview) - still use its saved view
+    const settingsKey = collectionType === 'livetv' || location.pathname === '/livetv' ? 'livetv' : libraryId;
     const activeTab: number =
         searchParamsTab !== null ?
             parseInt(searchParamsTab, 10) :

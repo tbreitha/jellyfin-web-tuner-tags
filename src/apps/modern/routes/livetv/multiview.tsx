@@ -268,7 +268,7 @@ const Multiview: FC = () => {
     const rows = choices.length > 2 ? 2 : 1;
 
     return (
-        <Box sx={{ position: 'fixed', inset: 0, zIndex: 1100, bgcolor: '#05070c', display: 'flex', flexDirection: 'column', p: 1, gap: 1 }}>
+        <Box sx={{ position: 'fixed', inset: 0, zIndex: 1250, bgcolor: '#05070c', display: 'flex', flexDirection: 'column', p: 1, gap: 1 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <IconButton onClick={onBack} title={globalize.translate('ButtonBack')}><ArrowBack /></IconButton>
                 <Typography variant='h6'>{globalize.translate('Multiview')}</Typography>

@@ -34,7 +34,8 @@ export default function (view, params, tabContent) {
     function getChannelsHtml(channels) {
         return cardBuilder.getCardsHtml({
             items: channels,
-            shape: 'square',
+            shape: 'backdrop',
+            cardCssClass: 'channelLogoCard',
             showTitle: true,
             lazy: true,
             cardLayout: true,

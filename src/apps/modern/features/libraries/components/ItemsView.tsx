@@ -128,7 +128,9 @@ const ItemsView: FC = () => {
             cardOptions.showYear = false;
             cardOptions.overlayPlayButton = true;
         } else if (viewType === LibraryTab.Channels) {
-            cardOptions.shape = CardShape.Square;
+            // Senderlogos sind 5:3-Kacheln: Karte im selben Format, ohne grauen Rahmen
+            cardOptions.shape = CardShape.Backdrop;
+            cardOptions.cardCssClass = 'channelLogoCard';
             cardOptions.showDetailsMenu = true;
             cardOptions.showCurrentProgram = true;
             cardOptions.showCurrentProgramTime = true;

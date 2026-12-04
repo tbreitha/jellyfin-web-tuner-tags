@@ -883,3 +883,17 @@ button::-moz-focus-inner {
     transform: scale(1.4, 1.4);
     transition: 0.2s;
 }
+
+/* Kanal-Kacheln (Tuner-Tags): Senderlogos im Format 5:3 füllen die Karte, kein grauer Hintergrund */
+.channelLogoCard .cardPadder-backdrop {
+    padding-bottom: 60%;
+}
+
+.channelLogoCard .cardImageContainer:not([class*='defaultCardBackground']) {
+    background-color: transparent !important;
+    background-size: contain;
+}
+
+.channelLogoCard .cardScalable {
+    background-color: transparent;
+}

@@ -899,30 +899,18 @@ button::-moz-focus-inner {
     background-color: transparent;
 }
 
-/* Kanal-Kacheln enger: bis zu 8 pro Reihe (Wunsch), auf schmalen Bildschirmen weniger */
+/* Kanal-Kacheln pro Reihe (Wunsch): Handy 2, Tablet (Touch) immer 6, Webbrowser am PC 8 */
 .channelLogoCard.backdropCard {
     width: 50%;
 }
 
-@media (min-width: 25em) {
-    .channelLogoCard.backdropCard {
-        width: 33.333%;
-    }
-}
-
-@media (min-width: 48.125em) {
-    .channelLogoCard.backdropCard {
-        width: 25%;
-    }
-}
-
-@media (min-width: 62.5em) {
+@media (min-width: 37.5em) {
     .channelLogoCard.backdropCard {
         width: 16.666%;
     }
 }
 
-@media (min-width: 75em) {
+@media (min-width: 37.5em) and (pointer: fine) {
     .channelLogoCard.backdropCard {
         width: 12.5%;
     }

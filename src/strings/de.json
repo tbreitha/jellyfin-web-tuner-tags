@@ -1950,6 +1950,8 @@
     "TunerTagsHelp": "Durch Komma getrennt. Alle Kanäle dieses Tuners erhalten diese Tags, z. B. um getrennte Senderlisten anzuzeigen.",
     "HeaderChooseChannelList": "Senderliste wählen",
     "AllChannelLists": "Alle Sender",
+    "TtRemainingMin": "noch {0} Min.",
+    "TtRemainingHourMin": "noch {0} Std. {1} Min.",
     "TtNextProgram": "Danach",
     "TtChannelPanel": "Senderliste",
     "TtPreviousChannel": "Letzter Sender",

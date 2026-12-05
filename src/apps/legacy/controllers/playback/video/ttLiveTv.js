@@ -38,6 +38,14 @@ function anteil(start, end) {
     return Math.max(0, Math.min(1, (Date.now() - s) / Math.max(1, e - s)));
 }
 
+/** Restlaufzeit der laufenden Sendung, z. B. „noch 23 Min.“ / „noch 1 Std. 5 Min.“ */
+function rest(end) {
+    if (!end) return '';
+    const min = Math.max(0, Math.ceil((new Date(end).getTime() - Date.now()) / 60000));
+    if (min < 60) return globalize.translate('TtRemainingMin', min);
+    return globalize.translate('TtRemainingHourMin', Math.floor(min / 60), min % 60);
+}
+
 function nummer(c) {
     return (c?.ChannelNumber || '').trim().replace(/^0+(?=\d)/, '');
 }
@@ -200,7 +208,7 @@ export function createLiveTvExtras(view) {
             <div class="ttMain">
                 <div class="ttName">${nummer(c) ? `<span class="ttNum">${escapeHtml(nummer(c))}</span>` : ''}${escapeHtml(c.Name || '')}</div>
                 ${p?.Name ? `<div class="ttNow">${uhr(p.StartDate)}–${uhr(p.EndDate)}&nbsp; ${escapeHtml(p.Name)}</div>
-                <div class="ttBar"><div style="width:${(anteil(p.StartDate, p.EndDate) * 100).toFixed(1)}%"></div></div>` : ''}
+                <div class="ttBarRow"><div class="ttBar"><div style="width:${(anteil(p.StartDate, p.EndDate) * 100).toFixed(1)}%"></div></div><span class="ttRest">${escapeHtml(rest(p.EndDate))}</span></div>` : ''}
                 ${n?.Name ? `<div class="ttNext"><span>${escapeHtml(globalize.translate('TtNextProgram'))}</span><b>${uhr(n.StartDate)}</b>${escapeHtml(n.Name)}</div>` : ''}
             </div>
             <div class="ttSide">
@@ -250,8 +258,11 @@ export function createLiveTvExtras(view) {
         infoBar.classList.add('hide');
         panel.classList.remove('hide');
         backdrop.classList.remove('hide');
-        // die Kopfzeile des Players liegt auf einer höheren Ebene -> solange ausblenden
-        document.querySelectorAll('.skinHeader').forEach(h => { h.style.visibility = 'hidden'; });
+        // Kopfzeile des Players (Zurück-Pfeil) bleibt bedienbar -> Leiste beginnt darunter;
+        // ein zweites Zurück verlässt den Player
+        const headerHeight = Math.max(0, ...[...document.querySelectorAll('.skinHeader')].map(h => h.offsetHeight));
+        panel.style.top = `${headerHeight}px`;
+        backdrop.style.top = `${headerHeight}px`;
         if (!channels) list.innerHTML = '<div class="ttLoading">…</div>';
         await load();
         renderPanel();
@@ -265,7 +276,6 @@ export function createLiveTvExtras(view) {
     function closePanel() {
         panel.classList.add('hide');
         backdrop.classList.add('hide');
-        document.querySelectorAll('.skinHeader').forEach(h => { h.style.visibility = ''; });
     }
 
     // ---------- Zifferneingabe ----------

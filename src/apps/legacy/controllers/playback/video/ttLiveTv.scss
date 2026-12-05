@@ -20,6 +20,22 @@ $tt-card: rgba(11, 18, 32, 0.82);
         > div { height: 100%; background: $tt-accent; }
     }
 
+    .ttBarRow {
+        display: flex;
+        align-items: center;
+        gap: 0.7em;
+        margin-top: 0.35em;
+
+        .ttBar { flex: 1 1 auto; margin-top: 0; }
+    }
+
+    .ttRest {
+        flex: 0 0 auto;
+        font-size: 0.8em;
+        color: #d1d5db;
+        font-variant-numeric: tabular-nums;
+    }
+
     .ttNow { color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .ttNext {

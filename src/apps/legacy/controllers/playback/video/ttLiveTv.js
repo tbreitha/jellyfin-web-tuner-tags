@@ -217,9 +217,19 @@ export function createLiveTvExtras(view) {
             </div>`;
     }
 
+    /** Infoleiste ganz unten; ist die Steuerleiste des Players sichtbar, direkt darüber. */
+    function placeInfo() {
+        const osd = document.querySelector('.videoOsdBottom');
+        const osdVisible = osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden');
+        infoBar.style.bottom = osdVisible ? `${osd.offsetHeight + 8}px` : '';
+    }
+
+    let osdObserver = null;
+
     function showInfo() {
         if (!current) return;
         renderInfo(current.Id);
+        placeInfo();
         infoBar.classList.remove('hide');
         clearTimeout(infoTimer);
         clearInterval(clockTimer);
@@ -420,6 +430,11 @@ export function createLiveTvExtras(view) {
 
     function attach() {
         exitAllowed = false;
+        const osd = document.querySelector('.videoOsdBottom');
+        if (osd && !osdObserver) {
+            osdObserver = new MutationObserver(placeInfo);
+            osdObserver.observe(osd, { attributes: true, attributeFilter: ['class'] });
+        }
         window.ttAppBack = appBack;
         const r = router();
         if (r?.getBlocker && !unsubscribe) {
@@ -431,6 +446,8 @@ export function createLiveTvExtras(view) {
     }
 
     function detach() {
+        osdObserver?.disconnect();
+        osdObserver = null;
         if (window.ttAppBack === appBack) delete window.ttAppBack;
         if (unsubscribe) {
             unsubscribe();

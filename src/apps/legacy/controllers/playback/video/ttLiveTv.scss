@@ -61,11 +61,12 @@ $tt-card: rgba(11, 18, 32, 0.82);
     }
 }
 
-// Infoleiste unten mittig (über der Steuerleiste)
+// Infoleiste unten mittig: ganz unten am Bildrand, bei sichtbarer Steuerleiste darüber (bottom setzt ttLiveTv.js)
 .ttInfoBar {
     position: fixed;
     left: 50%;
-    bottom: 9.5em;
+    bottom: calc(1em + env(safe-area-inset-bottom, 0px));
+    transition: bottom 0.2s ease-out;
     transform: translateX(-50%);
     z-index: 5;
     width: min(92vw, 70em);
@@ -105,7 +106,6 @@ $tt-card: rgba(11, 18, 32, 0.82);
 
 @media (max-width: 40em) {
     .ttInfoBar {
-        bottom: 11em;
         font-size: 0.8em;
 
         gap: 0.8em;

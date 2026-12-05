@@ -7,10 +7,14 @@
  * - Wischen nach oben/unten über das Bild = nächster/vorheriger Sender der gewählten Liste.
  * - Knopf „Letzter Sender“ bzw. Taste 0 springt hin und her; Bild auf/ab (Kanal +/-) schaltet um;
  *   Ziffern wählen die Sendernummer.
+ * - Zurück (Browser, Android-Zurück, Rücktaste) öffnet bei Live TV zuerst die Senderleiste; ein zweites Zurück
+ *   verlässt den Player (wie in der Fernseher-App).
  */
 import escapeHtml from 'escape-html';
 
 import { playbackManager } from 'components/playback/playbackmanager';
+import { appRouter } from 'components/router/appRouter';
+import { history } from 'RootAppRouter';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { addTagFilter, getSelectedTagLabel } from 'scripts/liveTvChannelList';
@@ -358,12 +362,71 @@ export function createLiveTvExtras(view) {
         if (id) switchTo(id);
     }
 
+    // ---------- Zurück abfangen ----------
+
+    const BLOCKER_KEY = 'ttLiveTvBack';
+    let exitAllowed = false;
+    let unsubscribe = null;
+
+    function router() {
+        return history?._router;
+    }
+
+    function shouldBlock({ currentLocation, historyAction }) {
+        return historyAction === 'POP'
+            && !exitAllowed
+            && isLive()
+            && panel.classList.contains('hide')
+            && currentLocation?.pathname === '/video';
+    }
+
+    function onRouterState(state) {
+        const blocker = state.blockers?.get(BLOCKER_KEY);
+        if (blocker?.state === 'blocked') {
+            blocker.reset();
+            openPanel();
+        }
+    }
+
+    /** Player soll wirklich verlassen werden (Wiedergabe zu Ende, Vollbild beendet …). */
+    function allowExit() {
+        exitAllowed = true;
+    }
+
+    /**
+     * Für die App „Jellyfin TT“ (Android-WebView): Die Zurück-Taste fragt zuerst hier nach, weil die WebView
+     * Verlaufseinträge ohne Antippen überspringt. true = erledigt (Senderleiste geöffnet bzw. Player verlassen).
+     */
+    function appBack() {
+        if (!isLive()) return false;
+        if (panel.classList.contains('hide')) {
+            openPanel();
+        } else {
+            allowExit();
+            appRouter.back();
+        }
+        return true;
+    }
+
     function attach() {
+        exitAllowed = false;
+        window.ttAppBack = appBack;
+        const r = router();
+        if (r?.getBlocker && !unsubscribe) {
+            r.getBlocker(BLOCKER_KEY, shouldBlock);
+            unsubscribe = r.subscribe(onRouterState);
+        }
         view.addEventListener('touchstart', onTouchStart, { passive: true });
         view.addEventListener('touchend', onTouchEnd, { passive: true });
     }
 
     function detach() {
+        if (window.ttAppBack === appBack) delete window.ttAppBack;
+        if (unsubscribe) {
+            unsubscribe();
+            unsubscribe = null;
+            router()?.deleteBlocker(BLOCKER_KEY);
+        }
         view.removeEventListener('touchstart', onTouchStart);
         view.removeEventListener('touchend', onTouchEnd);
         clearTimeout(infoTimer);
@@ -395,5 +458,5 @@ export function createLiveTvExtras(view) {
         showInfo();
     }
 
-    return { attach, detach, onPlaybackStart, handleKey, isPanelOpen: () => !panel.classList.contains('hide') };
+    return { attach, detach, allowExit, onPlaybackStart, handleKey, isPanelOpen: () => !panel.classList.contains('hide') };
 }

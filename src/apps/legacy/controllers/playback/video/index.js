@@ -484,6 +484,7 @@ export default function (view) {
 
     function onFullscreenChanged() {
         if (currentPlayer.forcedFullscreen && !playbackManager.isFullscreen(currentPlayer)) {
+            ttLiveTv?.allowExit();
             appRouter.back();
             return;
         }
@@ -560,6 +561,7 @@ export default function (view) {
 
         if (state.NextMediaType !== 'Video') {
             view.removeEventListener('viewbeforehide', onViewHideStopPlayback);
+            ttLiveTv?.allowExit();
             appRouter.back();
         }
     }

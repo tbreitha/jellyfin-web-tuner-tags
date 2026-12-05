@@ -1,0 +1,204 @@
+// Tuner-Tags: Live-TV-Infoleiste, Senderleiste und Zifferneingabe im Video-Player
+$tt-accent: #f97316;
+$tt-card: rgba(11, 18, 32, 0.82);
+
+.ttLiveTv {
+    font-family: inherit;
+    color: #fff;
+
+    .hide { display: none !important; }
+
+    .ttNum { color: $tt-accent; margin-right: 0.45em; }
+
+    .ttBar {
+        height: 4px;
+        margin-top: 0.35em;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+
+        > div { height: 100%; background: $tt-accent; }
+    }
+
+    .ttNow { color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .ttNext {
+        margin-top: 0.3em;
+        color: #d1d5db;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        span { color: #9ca3af; margin-right: 0.5em; }
+        b { color: $tt-accent; margin-right: 0.5em; }
+    }
+
+    .ttLogo {
+        flex: 0 0 auto;
+        width: 5em;
+        height: 3em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img { max-width: 100%; max-height: 100%; border-radius: 0.3em; }
+    }
+}
+
+// Infoleiste unten mittig (über der Steuerleiste)
+.ttInfoBar {
+    position: fixed;
+    left: 50%;
+    bottom: 9.5em;
+    transform: translateX(-50%);
+    z-index: 5;
+    width: min(92vw, 70em);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 1.2em;
+    padding: 0.8em 1.2em;
+    background: $tt-card;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1em;
+    pointer-events: none;
+    animation: ttFadeUp 0.25s ease-out;
+
+    .ttMain { flex: 1 1 auto; min-width: 0; }
+    .ttName { font-size: 1.5em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .ttSide {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-left: 1.2em;
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ttList {
+        font-size: 0.85em;
+        font-weight: 700;
+        padding: 0.1em 0.6em;
+        border-radius: 0.4em;
+        background: rgba(249, 115, 22, 0.45);
+    }
+
+    .ttClock { font-size: 2em; font-weight: 700; margin-top: 0.15em; }
+}
+
+@media (max-width: 40em) {
+    .ttInfoBar {
+        bottom: 11em;
+        font-size: 0.8em;
+
+        gap: 0.8em;
+        padding: 0.7em 0.9em;
+
+        .ttLogo { width: 4em; height: 2.4em; }
+        .ttSide { padding-left: 0.8em; }
+        .ttClock { font-size: 1.5em; }
+    }
+}
+
+// Zifferneingabe oben rechts
+.ttDigits {
+    position: fixed;
+    top: 5em;
+    right: 2em;
+    z-index: 6;
+    padding: 0.6em 1.2em;
+    background: $tt-card;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.9em;
+    text-align: right;
+    pointer-events: none;
+
+    .ttDigitNum { font-size: 2.6em; font-weight: 700; color: $tt-accent; }
+
+    .ttDigitHit {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+        font-size: 1.1em;
+
+        img { height: 1.8em; border-radius: 0.2em; }
+    }
+}
+
+// Senderleiste links
+.ttPanelBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1099;
+    background: transparent;
+}
+
+.ttPanel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+    width: min(88vw, 34em);
+    display: flex;
+    flex-direction: column;
+    padding: 1em 0.6em 0.6em 1em;
+    box-sizing: border-box;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.65) 80%, rgba(0, 0, 0, 0.35));
+    animation: ttSlideIn 0.2s ease-out;
+
+    .ttPanelHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5em; }
+    .ttPanelTitle { font-size: 1.3em; font-weight: 700; }
+
+    .ttPanelClose {
+        background: none;
+        border: 0;
+        color: #fff;
+        cursor: pointer;
+        padding: 0.3em;
+    }
+
+    .ttPanelList {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+
+    .ttRow {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.8em;
+        padding: 0.45em 0.5em;
+        margin-bottom: 0.2em;
+        border: 2px solid transparent;
+        border-radius: 0.6em;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover, &:focus { background: rgba(249, 115, 22, 0.55); border-color: $tt-accent; outline: none; }
+        &.ttPlaying { background: rgba(255, 255, 255, 0.18); }
+
+        .ttMain { flex: 1 1 auto; min-width: 0; }
+        .ttName { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ttNow { font-size: 0.9em; }
+        .ttNext { font-size: 0.8em; }
+    }
+
+    .ttLoading { padding: 1em; color: #9ca3af; }
+}
+
+@keyframes ttFadeUp {
+    from { opacity: 0; transform: translate(-50%, 1em); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes ttSlideIn {
+    from { opacity: 0; transform: translateX(-2em); }
+    to { opacity: 1; transform: translateX(0); }
+}

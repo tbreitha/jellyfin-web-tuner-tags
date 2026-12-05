@@ -33,6 +33,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import LibraryMenu from 'scripts/libraryMenu';
 import { setBackdropTransparency, TRANSPARENCY_LEVEL } from 'components/backdrop/backdrop';
 import { pluginManager } from 'components/pluginManager';
+import { createLiveTvExtras } from './ttLiveTv';
 
 function getOpenedDialog() {
     return document.querySelector('.dialogContainer .dialog.opened');
@@ -514,6 +515,7 @@ export default function (view) {
 
         if (state.NowPlayingItem) {
             isEnabled = true;
+            ttLiveTv?.onPlaybackStart(state.NowPlayingItem);
             updatePlayerStateInternal(event, player, state);
             updatePlaylist();
             enableStopOnBack(true);
@@ -1224,6 +1226,9 @@ export default function (view) {
 
         const key = keyboardnavigation.getKeyName(e);
 
+        // Tuner-Tags: Kanal +/-, Ziffern, 0 = letzter Sender, Zurück schließt die Senderleiste
+        if (ttLiveTv?.handleKey(e, key)) return;
+
         const btnPlayPause = osdBottomElement.querySelector('.btnPause');
 
         if (e.keyCode === 32) {
@@ -1661,6 +1666,9 @@ export default function (view) {
 
     nowPlayingDurationText.addEventListener('click', nowPlayingDurationTextClick);
 
+    // Tuner-Tags: Live-TV-Erweiterungen (Infoleiste, Senderleiste, Wischen, Zifferneingabe)
+    const ttLiveTv = createLiveTvExtras(view);
+
     view.addEventListener('viewbeforeshow', function () {
         headerElement.classList.add('osdHeader');
         setBackdropTransparency(TRANSPARENCY_LEVEL.Full);
@@ -1675,6 +1683,7 @@ export default function (view) {
             });
             showOsd();
             inputManager.on(window, onInputCommand);
+            ttLiveTv.attach();
             document.addEventListener('keydown', onKeyDown);
             dom.addEventListener(document, 'keydown', onKeyDownCapture, {
                 capture: true,
@@ -1719,6 +1728,7 @@ export default function (view) {
         }
 
         document.removeEventListener('keydown', onKeyDown);
+        ttLiveTv.detach();
         dom.removeEventListener(document, 'keydown', onKeyDownCapture, {
             capture: true,
             passive: true

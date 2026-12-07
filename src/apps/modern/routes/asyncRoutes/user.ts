@@ -12,6 +12,7 @@ export const ASYNC_USER_ROUTES: AsyncRoute[] = [
     { path: 'musicvideos', type: AppType.Modern },
     { path: 'boxsets', type: AppType.Modern },
     { path: 'playlists', type: AppType.Modern },
+    { path: 'playlistwerkstatt', page: 'playlistWorkshop', type: AppType.Modern },
     { path: 'mixed', type: AppType.Modern },
     { path: 'mypreferencesdisplay', page: 'user/display', type: AppType.Modern },
     { path: 'mypreferencesmenu', page: 'user/settings' },

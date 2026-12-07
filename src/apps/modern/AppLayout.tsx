@@ -11,6 +11,7 @@ import ThemeCss from 'components/ThemeCss';
 import { useApi } from 'hooks/useApi';
 
 import AppToolbar from './components/AppToolbar';
+import PlaylistWorkshopButton from './components/PlaylistWorkshopButton';
 import AppDrawer, { isDrawerPath } from './components/drawers/AppDrawer';
 import AppSidebar from './components/sidebar/AppSidebar';
 import LibraryToolbar from './features/libraries/components/LibraryToolbar';
@@ -56,6 +57,9 @@ export const Component = () => {
                     </OffsetAppBar>
 
                     {isSidebarVisible && <AppSidebar />}
+
+                    {/* Tuner-Tags: Playlist-Werkstatt */}
+                    <PlaylistWorkshopButton />
 
                     {
                         isDrawerAvailable && (

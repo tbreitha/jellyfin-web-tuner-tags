@@ -112,7 +112,12 @@ export const useSidebarEntries = () => {
             }
         ];
 
-        for (const view of userViewsData?.Items || []) {
+        // Tuner-Tags: Playlist-Werkstatt hinter „Playlists“ (oder hinter „Musik“, wenn es keine Playlists-Ansicht gibt)
+        const views = userViewsData?.Items || [];
+        const workshopAfter = views.some(v => v.CollectionType === 'playlists') ? 'playlists' : 'music';
+        let workshopAdded = false;
+
+        for (const view of views) {
             if (!view.Id) continue;
             const to = appRouter.getRouteUrl(view, { context: view.CollectionType }).substring(1);
             const libraryId = searchParams.get('topParentId') || searchParams.get('parentId');
@@ -126,6 +131,17 @@ export const useSidebarEntries = () => {
                     // live tv pages may be opened without the collectionType parameter (e.g. ?tab=2)
                     || (view.CollectionType === 'livetv' && pathname === '/livetv')
             });
+
+            if (view.CollectionType === workshopAfter && !workshopAdded) {
+                workshopAdded = true;
+                entries.push({
+                    key: 'playlistworkshop',
+                    label: globalize.translate('PlaylistWorkshop'),
+                    kind: 'playlistworkshop',
+                    to: '/playlistwerkstatt',
+                    selected: pathname === '/playlistwerkstatt'
+                });
+            }
 
             if (view.CollectionType === 'livetv' && hasChannelLists) {
                 entries.push({

@@ -51,6 +51,36 @@ const isCurrent = (to: string, pathname: string, params: URLSearchParams) => {
     return true;
 };
 
+/** Entries behind Live TV: internet radio, and with more than one channel list Multiview and the list choice. */
+const liveTvExtras = (pathname: string, hasChannelLists: boolean, channelListLabel: string): SidebarEntry[] => {
+    const extras: SidebarEntry[] = [ {
+        key: 'radio',
+        label: 'Radio',
+        kind: 'radio',
+        to: '/radio',
+        selected: pathname === '/radio'
+    } ];
+    if (hasChannelLists) {
+        extras.push({
+            key: 'livetv:multiview',
+            label: globalize.translate('Multiview'),
+            kind: 'multiview',
+            to: '/livetv/multiview',
+            selected: pathname === '/livetv/multiview'
+        }, {
+            key: 'livetv:channellist',
+            label: `${globalize.translate('ChannelList')}: ${channelListLabel}`,
+            kind: 'channellist',
+            onClick: anchor => {
+                chooseChannelList(null, { positionTo: anchor, force: true })
+                    .catch(() => { /* keep the current list */ });
+            },
+            selected: false
+        });
+    }
+    return extras;
+};
+
 /** All sidebar entries in the user's order plus helpers to change the order. */
 export const useSidebarEntries = () => {
     const { user } = useApi();
@@ -143,24 +173,7 @@ export const useSidebarEntries = () => {
                 });
             }
 
-            if (view.CollectionType === 'livetv' && hasChannelLists) {
-                entries.push({
-                    key: 'livetv:multiview',
-                    label: globalize.translate('Multiview'),
-                    kind: 'multiview',
-                    to: '/livetv/multiview',
-                    selected: pathname === '/livetv/multiview'
-                }, {
-                    key: 'livetv:channellist',
-                    label: `${globalize.translate('ChannelList')}: ${channelListLabel}`,
-                    kind: 'channellist',
-                    onClick: anchor => {
-                        chooseChannelList(null, { positionTo: anchor, force: true })
-                            .catch(() => { /* keep the current list */ });
-                    },
-                    selected: false
-                });
-            }
+            if (view.CollectionType === 'livetv') entries.push(...liveTvExtras(pathname, hasChannelLists, channelListLabel));
         }
 
         for (const link of webConfig.menuLinks || []) {

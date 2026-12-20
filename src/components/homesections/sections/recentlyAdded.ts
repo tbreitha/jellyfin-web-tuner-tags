@@ -15,6 +15,9 @@ import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
+import * as userSettings from 'scripts/settings/userSettings';
+import { LibraryTab } from 'types/libraryTab';
+import { toNasFolders } from 'utils/ttNasFolders';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
@@ -63,6 +66,43 @@ function getFetchLatestItemsFn(
     };
 }
 
+// Tuner-Tags: Musik-Bibliothek mit Ansicht „Verzeichnisse“ → Zeile zeigt die Ordner der Bibliothek (wie auf der Platte)
+function isNasFolderView(parent: BaseItemDto) {
+    return parent.CollectionType === CollectionType.Music && userSettings.get('landing-' + parent.Id) === LibraryTab.Folders;
+}
+
+function getFetchFoldersFn(apiClient: ApiClient, user: UserDto | undefined, parentId: string | undefined) {
+    return function () {
+        return apiClient.getItems(user?.Id ?? apiClient.getCurrentUserId(), {
+            ParentId: parentId,
+            Recursive: false,
+            SortBy: 'SortName',
+            Fields: 'PrimaryImageAspectRatio,ChildCount',
+            ImageTypeLimit: 1,
+            EnableImageTypes: 'Primary,Backdrop,Thumb',
+            Limit: 200
+        }).then(result => toNasFolders(result.Items));
+    };
+}
+
+function getFoldersHtmlFn({ enableOverflow }: SectionOptions) {
+    return function (items: BaseItemDto[]) {
+        return cardBuilder.getCardsHtml({
+            items: items,
+            shape: getSquareShape(enableOverflow),
+            showChildCountIndicator: true,
+            context: 'home',
+            overlayText: false,
+            centerText: true,
+            overlayPlayButton: true,
+            allowBottomPadding: !enableOverflow,
+            cardLayout: false,
+            showTitle: true,
+            lines: 1
+        });
+    };
+}
+
 function getLatestItemsHtmlFn(
     itemType: BaseItemKind | undefined,
     viewType: string | null | undefined,
@@ -108,19 +148,21 @@ function renderLatestSection(
     options: SectionOptions
 ) {
     let html = '';
+    const nasFolders = isNasFolderView(parent);
+    const sectionTitle = nasFolders ? escapeHtml(parent.Name) : globalize.translate('LatestFromLibrary', escapeHtml(parent.Name));
 
     html += '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">';
     if (!layoutManager.tv) {
-        html += '<a is="emby-linkbutton" href="' + appRouter.getRouteUrl(parent, {
+        html += '<a is="emby-linkbutton" href="' + appRouter.getRouteUrl(parent, nasFolders ? {} : {
             section: 'latest'
         }) + '" class="more button-flat button-flat-mini sectionTitleTextButton">';
         html += '<h2 class="sectionTitle sectionTitle-cards">';
-        html += globalize.translate('LatestFromLibrary', escapeHtml(parent.Name));
+        html += sectionTitle;
         html += '</h2>';
         html += '<span class="material-icons chevron_right" aria-hidden="true"></span>';
         html += '</a>';
     } else {
-        html += '<h2 class="sectionTitle sectionTitle-cards">' + globalize.translate('LatestFromLibrary', escapeHtml(parent.Name)) + '</h2>';
+        html += '<h2 class="sectionTitle sectionTitle-cards">' + sectionTitle + '</h2>';
     }
     html += '</div>';
 
@@ -140,8 +182,13 @@ function renderLatestSection(
 
     const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
     if (!itemsContainer) return;
-    itemsContainer.fetchData = getFetchLatestItemsFn(apiClient, user, parent.Id, parent.CollectionType, options);
-    itemsContainer.getItemsHtml = getLatestItemsHtmlFn(parent.Type, parent.CollectionType, options);
+    if (nasFolders) {
+        itemsContainer.fetchData = getFetchFoldersFn(apiClient, user, parent.Id);
+        itemsContainer.getItemsHtml = getFoldersHtmlFn(options);
+    } else {
+        itemsContainer.fetchData = getFetchLatestItemsFn(apiClient, user, parent.Id, parent.CollectionType, options);
+        itemsContainer.getItemsHtml = getLatestItemsHtmlFn(parent.Type, parent.CollectionType, options);
+    }
     itemsContainer.parentContainer = elem;
 }
 

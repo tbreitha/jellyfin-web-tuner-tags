@@ -15,6 +15,7 @@ import LibraryMenu from 'scripts/libraryMenu';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import { stopMultiSelect } from 'components/multiSelect/multiSelect';
+import { NAS_FOLDER_PARENT_TYPES, toNasFolders } from 'utils/ttNasFolders';
 
 function getInitialLiveTvQuery(instance, params, startIndex = 0, limit = 300) {
     const query = {
@@ -512,6 +513,10 @@ class ItemsView {
 
                 updateAlphaPickerState(self);
                 updatePaging(result.StartIndex, result.TotalRecordCount, query.Limit);
+                // Tuner-Tags: Ordnerliste (Ordner/Künstler-/Albumordner) wie auf der Platte – Unterordner bleiben Ordner
+                if (!params.type && result.Items && NAS_FOLDER_PARENT_TYPES.includes(self.currentItem?.Type)) {
+                    result.Items = toNasFolders(result.Items);
+                }
                 return result;
             }).finally(() => {
                 isLoading = false;

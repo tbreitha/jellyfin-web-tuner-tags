@@ -31,6 +31,8 @@ import { LibraryTab } from 'types/libraryTab';
 import { ItemKind } from 'types/base/models/item-kind';
 import type { ItemDtoQueryResult } from 'types/base/models/item-dto-query-result';
 import type { ItemDto } from 'types/base/models/item-dto';
+import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
+import { toNasFolders } from 'utils/ttNasFolders';
 
 const fetchGetItems = async (
     currentApi: JellyfinApiContext,
@@ -352,6 +354,10 @@ const fetchGetItemsViewByType = async (
                 );
                 break;
             }
+        }
+        // Tuner-Tags: Musik-Reiter „Verzeichnisse“ – Künstler-/Albumordner als Ordner öffnen (wie auf der Platte)
+        if (viewType === LibraryTab.Folders && itemType.includes('MusicArtist' as BaseItemKind) && response.data.Items) {
+            return { ...response.data, Items: toNasFolders(response.data.Items as BaseItemDto[]) } as ItemDtoQueryResult;
         }
         return response.data as ItemDtoQueryResult;
     }

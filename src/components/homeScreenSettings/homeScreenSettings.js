@@ -152,6 +152,11 @@ function getLandingScreenOptions(type) {
             {
                 name: globalize.translate('Collections'),
                 value: LibraryTab.Collections
+            },
+            {
+                // Tuner-Tags: Ordner wie auf der Platte (auch als Zeile auf der Startseite)
+                name: globalize.translate('Folders'),
+                value: LibraryTab.Folders
             }
         );
     } else if (type === 'livetv') {

@@ -192,6 +192,11 @@ export const LibraryRoutes: LibraryRoute[] = [
                 index: 7,
                 label: 'Collections',
                 view: LibraryTab.Collections
+            },
+            {
+                index: 8,
+                label: 'Folders',
+                view: LibraryTab.Folders
             }
         ]
     },

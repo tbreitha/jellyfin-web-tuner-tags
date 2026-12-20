@@ -68,6 +68,15 @@ const collectionsTabContent: LibraryTabContent = {
     noItemsMessage: 'MessageNoCollectionsAvailable'
 };
 
+// Tuner-Tags: Musik nach Verzeichnissen durchsuchen (Ordnerstruktur der Bibliothek, wie bei Musikvideos)
+const foldersTabContent: LibraryTabContent = {
+    viewType: LibraryTab.Folders,
+    collectionType: CollectionType.Music,
+    isBtnPlayAllEnabled: true,
+    isBtnShuffleEnabled: true,
+    itemType: [BaseItemKind.Folder, BaseItemKind.MusicArtist, BaseItemKind.MusicAlbum, BaseItemKind.Audio]
+};
+
 const musicViews: Record<number, LibraryTabContent> = {
     0: albumsTabContent,
     1: suggestionsTabContent,
@@ -76,7 +85,8 @@ const musicViews: Record<number, LibraryTabContent> = {
     4: playlistsTabContent,
     5: songsTabContent,
     6: genresTabContent,
-    7: collectionsTabContent
+    7: collectionsTabContent,
+    8: foldersTabContent
 };
 
 export default musicViews;

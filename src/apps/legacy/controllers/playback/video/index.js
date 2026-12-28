@@ -1435,6 +1435,8 @@ export default function (view) {
 
     function onWheel(e) {
         if (getOpenedDialog()) return;
+        // Tuner-Tags: Blättern in der Senderleiste ändert nicht die Lautstärke
+        if (ttLiveTv.isPanelTarget(e.target)) return;
         if (e.deltaY < 0) {
             playbackManager.volumeUp(currentPlayer);
         }
@@ -1809,6 +1811,9 @@ export default function (view) {
             showOsd();
             return;
         }
+
+        // Tuner-Tags: Klicks in die Senderleiste (oder daneben zum Schließen) gelten nicht dem Bild -> keine Pause
+        if (ttLiveTv.isPanelTarget(e.target)) return;
 
         const pointerType = e.pointerType || (layoutManager.mobile ? 'touch' : 'mouse');
         const now = new Date().getTime();

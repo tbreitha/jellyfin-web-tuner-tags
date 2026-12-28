@@ -362,6 +362,11 @@ export function createLiveTvExtras(view) {
         return !!target?.closest?.('.videoOsdBottom, .osdHeader, .ttPanel, .ttPanelBackdrop, button, input, .dialogContainer');
     }
 
+    /** Gehört das Element zur Senderleiste (samt abgedunkeltem Bereich daneben)? */
+    function isPanelTarget(target) {
+        return !!target?.closest?.('.ttPanel, .ttPanelBackdrop');
+    }
+
     function onTouchStart(e) {
         if (!isLive() || e.touches.length !== 1 || inControls(e.target)) { touchStart = null; return; }
         const t = e.touches[0];
@@ -485,5 +490,5 @@ export function createLiveTvExtras(view) {
         showInfo();
     }
 
-    return { attach, detach, allowExit, onPlaybackStart, handleKey, isPanelOpen: () => !panel.classList.contains('hide') };
+    return { attach, detach, allowExit, onPlaybackStart, handleKey, isPanelTarget, isPanelOpen: () => !panel.classList.contains('hide') };
 }

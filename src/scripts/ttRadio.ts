@@ -5,7 +5,7 @@
  * (userSettings, gelten auf allen Geräten mit diesem Benutzer). Abspielen im Browser über ein <audio>-Element,
  * das beim Seitenwechsel weiterläuft; http-Streams auf einer https-Seite und der laufende Titel (ICY) kommen über
  * den Server (TtRadio/Stream, TtRadio/NowPlaying), TuneIn-Logos über TtRadio/Logo. Cover: iTunes-Suche, Lyrics:
- * lrclib.net. In der Android-App (Watchify) spielt der native Player (Benachrichtigung, Widget, Bluetooth-Tasten).
+ * lrclib.net. In der Android-App spielt der native Player (Benachrichtigung, Widget, Bluetooth-Tasten).
  */
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
